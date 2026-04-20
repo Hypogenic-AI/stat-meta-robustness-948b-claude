@@ -1,0 +1,87 @@
+{
+  "theorem1": {
+    "lipschitz_99pct": NaN,
+    "lipschitz_max": NaN,
+    "sublevel_volumes": {
+      "0.1": 0.0001,
+      "0.2": 0.00096,
+      "0.3": 0.007,
+      "0.4": 0.03332,
+      "0.5": 0.08606
+    },
+    "connected_slices": 3,
+    "total_slices": 6
+  },
+  "theorem2": {
+    "alpha": 0.3858299058573048,
+    "C": 0.2025832129488036,
+    "r2_fit": 0.9653998084162032,
+    "p_value": 2.2731968129513433e-06,
+    "n_values": [
+      30,
+      50,
+      75,
+      100,
+      150,
+      200,
+      300,
+      400,
+      500
+    ],
+    "mean_rmse": [
+      0.06140954293303691,
+      0.04513368114845954,
+      0.03507183853829593,
+      0.03280107835215034,
+      0.02750461647316499,
+      0.025183478558895977,
+      0.021956576874953112,
+      0.02100915995652996,
+      0.020061205804567075
+    ],
+    "std_rmse": [
+      0.009250376709054523,
+      0.005994538686708884,
+      0.004566687304202299,
+      0.0025041830289079386,
+      0.002768489505258253,
+      0.0004965138735121931,
+      0.0008424722274055184,
+      0.0012033982910283779,
+      0.0008038656744778183
+    ]
+  },
+  "theorem3": {
+    "concentration_mean": 0.8149715304661257,
+    "concentration_ci": [
+      0.8084124860781983,
+      0.8219379265767786
+    ],
+    "pr_above_70": 1.0,
+    "pr_above_80": 1.0,
+    "model_props_frac": 0.8335483931420458,
+    "interv_params_frac": 0.1664516068579544
+  },
+  "theorem4": {
+    "intervention_strength_delta0.01": 0.62255,
+    "intervention_strength_delta0.02": 0.66685,
+    "intervention_strength_delta0.05": 0.7812,
+    "intervention_strength_delta0.1": 0.89425,
+    "data_composition_delta0.01": 0.6474,
+    "data_composition_delta0.02": 0.70045,
+    "data_composition_delta0.05": 0.77785,
+    "data_composition_delta0.1": 0.85975,
+    "regularization_delta0.01": 0.9769,
+    "regularization_delta0.02": 0.9769,
+    "regularization_delta0.05": 0.97695,
+    "regularization_delta0.1": 0.978,
+    "method_type_delta0.01": 0.6187,
+    "method_type_delta0.02": 0.65615,
+    "method_type_delta0.05": 0.76095,
+    "method_type_delta0.1": 0.84935,
+    "saturation_conditional_delta0.01": 0.6151288445552785,
+    "saturation_conditional_delta0.02": 0.6477140482128013,
+    "saturation_conditional_delta0.05": 0.742477140482128,
+    "saturation_conditional_delta0.1": 0.8728179551122195
+  }
+}

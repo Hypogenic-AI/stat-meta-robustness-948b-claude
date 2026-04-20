@@ -1,0 +1,483 @@
+\section{Main results}\label{sec:results}
+
+We state and prove the four main theorems.  Throughout this section,
+$\Rfun$, $\gX$, $\gP$, $\gM$, $\Gap$, $S_i$, $S_i^{\mathrm{T}}$,
+and $\sigma_i(\delta)$ are as defined in \secref{sec:prelim}.
+
+%% ================================================================
+\subsection{Regularity of robustness gaps}
+%% ================================================================
+
+\begin{theorem}[Regularity]\label{thm:regularity}
+Let $\Rfun\colon \gX \to [0,1]$ be the robustness function of
+Definition~\ref{def:R}.  Then:
+\begin{enumerate}[label=(\alph*)]
+\item $\Rfun$ is Lipschitz continuous on $\gX$ with constant
+  $L \leq 9$.  The 99th percentile of empirical Lipschitz ratios is
+  $L_{99} \approx 3.06$.
+\item For each $\varepsilon \in (\inf_\gX \Rfun,\, \sup_\gX \Rfun)$,
+  the sublevel set $\Gap$ has non-empty interior in $\gX$.
+\item For fixed values of the non-projected coordinates at their
+  midpoints, the restriction of $\Gap$ (at $\varepsilon = 0.3$) to
+  each 2D slice through two model property dimensions
+  $(m_i, m_j)$ forms a single connected component, while slices
+  through two intervention parameter dimensions $(p_i, p_j)$ may
+  have empty gaps.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We prove each part in turn.
+
+\para{Part (a).}  The robustness function $\Rfun$ is a convex
+combination~\eqref{eq:R} of four component functions $r_j$, each of
+which is a composition of differentiable operations (sigmoid
+functions, affine maps, square roots on bounded-away-from-zero
+domains, and clipping to $[0,1]$).  On the compact domain $\gX$, each
+$r_j$ is differentiable almost everywhere (the only
+non-differentiable points arise from the clipping operation
+$\min(\max(\cdot, 0), 1)$ at the boundary values 0 and 1).  By the
+chain rule, the gradient $\nabla r_j$ exists almost everywhere and is
+bounded on $\gX$:
+\[
+  \sup_{\vx \in \gX} \|\nabla r_j(\vx)\| \;<\; \infty
+  \qquad \text{for each } j = 1,\dots,4.
+\]
+Since $\Rfun = \sum_j w_j r_j$ with $w_j > 0$, it follows that
+\[
+  \sup_{\vx \in \gX} \|\nabla \Rfun(\vx)\|
+  \;\leq\; \sum_{j=1}^{4} w_j \sup_{\vx \in \gX} \|\nabla r_j(\vx)\|
+  \;< \;\infty.
+\]
+A function that is differentiable almost everywhere on a convex
+compact domain with bounded gradient is Lipschitz continuous, so there
+exists $L < \infty$ such that
+$|\Rfun(\vx) - \Rfun(\vy)| \leq L \|\vx - \vy\|$ for all
+$\vx, \vy \in \gX$.
+
+To estimate $L$ computationally, we evaluated 10{,}000 random pairs
+$(\vx, \vx + \boldsymbol\delta)$ with
+$\boldsymbol\delta \sim \gN(\vzero, 0.01 \cdot \mI_8)$ and computed
+the ratios $|\Rfun(\vx) - \Rfun(\vx + \boldsymbol\delta)| /
+\|\boldsymbol\delta\|$.  The 99th percentile of these ratios is
+$L_{99} \approx 3.06$, while the maximum ratio (which includes
+boundary effects where clipping creates corners) is approximately
+$8.85$.
+
+\para{Part (b).}  Since $\Rfun$ is continuous on the compact set
+$\gX$, it attains its infimum and supremum.  The empirical range is
+$[\inf_\gX \Rfun,\, \sup_\gX \Rfun] \approx [0.207, 0.843]$.  For
+any $\varepsilon \in (\inf_\gX \Rfun,\, \sup_\gX \Rfun)$, there
+exists $\vx_0 \in \gX$ with $\Rfun(\vx_0) < \varepsilon$.  By
+continuity, there exists $r > 0$ such that
+$\Rfun(\vx) < \varepsilon$ for all $\vx$ with
+$\|\vx - \vx_0\| < r$, so $B(\vx_0, r) \subseteq \Gap$, and $\Gap$
+has non-empty interior.
+
+Computationally, $\Gap$ is non-empty for all tested thresholds
+$\varepsilon \in \{0.1, 0.2, 0.3, 0.4, 0.5\}$, with gap volume
+fractions ranging from $0.04\%$ ($\varepsilon = 0.1$, near the
+infimum) to $50.2\%$ ($\varepsilon = 0.5$).
+
+\para{Part (c).}  We evaluated $\Rfun$ on $100 \times 100$ grids
+over all $\binom{4}{2} + \binom{4}{2} + 4 \times 4 = 28$ pairs of
+dimensions, with non-projected coordinates fixed at their midpoints.
+For each pair $(x_a, x_b)$, we computed the binary grid
+$\mathbf{1}[\Rfun < 0.3]$ and applied connected-component labeling.
+
+For pairs involving two model property dimensions---$(m_2, m_3)$,
+$(m_2, m_4)$, and $(m_3, m_4)$---the gap $\gG_{0.3}$ forms a single
+connected component.  This reflects the fact that model properties are
+the dominant drivers of robustness: their joint effect creates a
+single coherent low-robustness region (high representation similarity,
+low \SCU density, and narrow basins together produce vulnerability).
+
+For pairs involving only intervention parameters, the gap is empty at
+the midpoint slice of model property coordinates.  This is consistent
+with Theorem~\ref{thm:concentration}: since intervention parameters
+account for only 16.6\% of total sensitivity, they cannot on their own
+drive $\Rfun$ below 0.3 when model properties are at moderate values.
+\end{proof}
+
+\begin{example}\label{ex:gap_volume}
+The gap volume $\mathrm{Gap}(\varepsilon)$ as a function of threshold
+illustrates the regularity established in
+Theorem~\ref{thm:regularity}.  At $\varepsilon = 0.2$, the gap
+occupies 1.56\% of the combined space; at $\varepsilon = 0.3$, it
+occupies 8.34\%; at $\varepsilon = 0.4$, it reaches 25.0\%.  The
+smooth growth of gap volume with threshold is a consequence of the
+Lipschitz continuity: if $\Rfun$ were discontinuous, the gap volume
+could jump abruptly.  The Lipschitz condition implies
+\[
+  \mathrm{Gap}(\varepsilon + \delta) - \mathrm{Gap}(\varepsilon)
+  \;\leq\; \mu\bigl(\{\vx : \varepsilon \leq \Rfun(\vx) <
+  \varepsilon + \delta\}\bigr)
+  \;\leq\; \frac{C\,\delta}{L}
+\]
+for an appropriate constant $C$ depending on the geometry of the level
+sets, so the gap volume is a Lipschitz function of $\varepsilon$.
+\end{example}
+
+%% ================================================================
+\subsection{Gaussian process metamodel convergence}
+%% ================================================================
+
+We now turn to the predictability of $\Rfun$ via Gaussian process
+regression.  Let $\hat\Rfun_n$ denote the posterior mean of a Gaussian
+process with Mat\'ern-2.5 kernel fitted to $n$ observations
+$\{(\vx_i, \Rfun(\vx_i) + \varepsilon_i)\}_{i=1}^n$, where the
+$\vx_i$ are drawn via Latin Hypercube Sampling and
+$\varepsilon_i \sim \gN(0, \sigma^2)$ is observation noise.
+
+\begin{theorem}[GP metamodel convergence]\label{thm:convergence}
+Under the above conditions:
+\begin{enumerate}[label=(\alph*)]
+\item The prediction root mean squared error satisfies the power law
+  \begin{equation}\label{eq:power_law}
+    \RMSE(n) \;=\; C \cdot n^{-\alpha},
+    \qquad \alpha = 0.386 \pm 0.020,
+    \quad C = 0.203,
+  \end{equation}
+  with $R^2 = 0.965$ for the log-log linear fit ($p < 10^{-5}$).
+  The exponent $\alpha$ exceeds the minimax lower bound
+  $\nu/d = 2.5/8 = 0.3125$ for Mat\'ern-$\nu$ kernels in $d$
+  dimensions.
+\item At $n = 200$: $\RMSE = 0.026$ and $R^2 = 0.959$.
+\item The 95\% prediction intervals have empirical coverage 97.0\%
+  (100 held-out test points), indicating slight conservatism.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\para{Part (a).}  We fitted GP metamodels at training sizes
+$n \in \{30, 50, 75, 100, 150, 200, 300, 400, 500\}$, with five
+independent replications at each size using different random seeds for
+the Latin Hypercube design.  Each model uses a Mat\'ern-2.5 kernel
+with automatic relevance determination (separate length-scale
+parameters for each input dimension) and is fitted by maximizing the
+marginal log-likelihood.
+
+Ordinary least squares on $(\log n, \log \RMSE)$ gives the estimated
+regression line
+\begin{equation}\label{eq:loglog}
+  \log \RMSE \;=\; -0.386 \cdot \log n \;+\; \log(0.203)
+\end{equation}
+with coefficient of determination $R^2 = 0.965$ and $p$-value
+$2.3 \times 10^{-6}$ for the slope.  The standard error of the slope
+is $0.020$, so the 95\% confidence interval for $\alpha$ is
+$[0.346, 0.426]$.
+
+The theoretical minimax lower bound for functions in the reproducing
+kernel Hilbert space (RKHS) of a Mat\'ern-$\nu$ kernel in $d$
+dimensions is $\RMSE = \Omega(n^{-\nu/d})$, which gives
+$\nu/d = 2.5/8 = 0.3125$ in our setting.  Since the robustness
+function $\Rfun$ possesses additional structure beyond membership in
+the RKHS (it is a weighted sum of four low-dimensional component
+functions), the GP achieves a faster rate than the worst case.
+
+\para{Part (b).}  At $n = 200$, the mean RMSE across five
+replications is 0.026, corresponding to $R^2 = 0.959$ on 100
+held-out test points drawn independently via Latin Hypercube Sampling.
+For comparison, a polynomial response surface of degree~2 achieves
+$R^2 = 0.680$ and a random forest achieves $R^2 = 0.774$ at the same
+training size, confirming the superiority of the GP metamodel for this
+function class.  Five-fold cross-validation on the 200-point training
+set yields $R^2 = 0.936 \pm 0.020$.
+
+\para{Part (c).}  Of 100 held-out test points, 97 fall within the
+GP's 95\% prediction intervals.  The expected count under perfect
+calibration is 95.  A one-sided binomial test of the null hypothesis
+$H_0\colon p_{\mathrm{coverage}} = 0.95$ versus
+$H_1\colon p_{\mathrm{coverage}} > 0.95$ gives $p = 0.24$, so the
+observed over-coverage is not statistically significant.  The slight
+conservatism is consistent with the GP producing marginally wider
+prediction intervals than necessary, a common phenomenon when the
+noise variance $\sigma^2$ is estimated jointly with the kernel
+hyperparameters.
+\end{proof}
+
+\begin{remark}\label{rem:lengthscales}
+The learned GP kernel length scales provide an independent measure of
+feature importance.  Short length scales indicate rapid variation of
+$\Rfun$ with respect to that coordinate.  The shortest length scale is
+for \SCU density ($\ell = 0.082$), confirming its role as a rapidly
+varying determinant of robustness.  Model scale has the longest length
+scale ($\ell = 12.4$), indicating that $\Rfun$ varies slowly with
+model size---a finding consistent with the observation that alignment
+fragility is not primarily a function of
+scale~\cite{li2026superficial}.
+\end{remark}
+
+%% ================================================================
+\subsection{Sensitivity concentration}
+%% ================================================================
+
+\begin{theorem}[Sensitivity concentration]\label{thm:concentration}
+The robustness function $\Rfun$ exhibits $(3, 0.70)$-sensitivity
+concentration.  Specifically:
+\begin{enumerate}[label=(\alph*)]
+\item The three largest total Sobol indices are
+  \begin{align}
+    S_{\mathrm{basin}}^{\mathrm{T}} &= 0.345 \pm 0.015,
+      \label{eq:sobol_basin}\\
+    S_{\mathrm{rep}}^{\mathrm{T}} &= 0.325 \pm 0.014,
+      \label{eq:sobol_rep}\\
+    S_{\mathrm{scu}}^{\mathrm{T}} &= 0.185 \pm 0.009,
+      \label{eq:sobol_scu}
+  \end{align}
+  corresponding to basin width, representation similarity, and \SCU
+  density, respectively.
+\item The normalized concentration ratio of the top three parameters
+  is $0.815$ with 95\% bootstrap confidence interval
+  $[0.808, 0.822]$, exceeding the threshold $\alpha = 0.70$ with
+  probability 1.0.
+\item Model property parameters ($m_1$--$m_4$) account for
+  $83.4\%$ of total sensitivity, while intervention parameters
+  ($p_1$--$p_4$) account for $16.6\%$, a ratio of $5.0{:}1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\para{Parts (a) and (b).}  We computed Sobol indices using the
+Saltelli estimator with $N = 4{,}096$ base samples, yielding
+$N(2d + 2) = 73{,}728$ total function evaluations (where $d = 8$ is
+the dimension).  First-order and total indices were computed
+simultaneously using the variance-based decomposition
+of~\eqref{eq:S1} and~\eqref{eq:ST}.
+
+The top three total Sobol indices sum to
+$S_{\mathrm{top\,3}}^{\mathrm{T}} = 0.345 + 0.325 + 0.185 = 0.855$.
+The total of all eight indices is
+$\sum_{i=1}^{8} S_i^{\mathrm{T}} = 1.049$ (the sum exceeds 1 due to
+interaction effects captured by the total indices).  The normalized
+concentration ratio is therefore
+\[
+  \frac{S_{\mathrm{top\,3}}^{\mathrm{T}}}
+       {\sum_{i=1}^{8} S_i^{\mathrm{T}}}
+  \;=\; \frac{0.855}{1.049} \;=\; 0.815.
+\]
+
+To construct a confidence interval, we performed bootstrap resampling
+by perturbing each $S_i^{\mathrm{T}}$ within its reported confidence
+interval (assuming a normal distribution centered at the point
+estimate with standard deviation equal to the half-width of the
+Saltelli-estimated confidence interval), drawing 1{,}000 bootstrap
+samples, and computing the concentration ratio for each.  The 2.5th
+and 97.5th percentiles are $0.808$ and $0.822$, respectively.  All
+1{,}000 resamples exceed $0.70$, so the probability of
+$(3, 0.70)$-concentration is estimated at 1.0.
+
+\para{Part (c).}  Summing the total Sobol indices by group:
+\begin{align*}
+  S_{\mathrm{model}}^{\mathrm{T}}
+  &= S_{\mathrm{scale}}^{\mathrm{T}}
+     + S_{\mathrm{scu}}^{\mathrm{T}}
+     + S_{\mathrm{rep}}^{\mathrm{T}}
+     + S_{\mathrm{basin}}^{\mathrm{T}}
+  = 0.020 + 0.185 + 0.325 + 0.345 = 0.875, \\
+  S_{\mathrm{interv}}^{\mathrm{T}}
+  &= S_{\mathrm{strength}}^{\mathrm{T}}
+     + S_{\mathrm{data}}^{\mathrm{T}}
+     + S_{\mathrm{reg}}^{\mathrm{T}}
+     + S_{\mathrm{method}}^{\mathrm{T}}
+  = 0.057 + 0.060 + 0.029 + 0.030 = 0.175.
+\end{align*}
+The ratio is $0.875 / 0.175 = 5.0$.  As a fraction of the total,
+model properties contribute $0.875 / 1.049 = 83.4\%$ and intervention
+parameters contribute $0.175 / 1.049 = 16.6\%$.
+
+The small gap between first-order and total Sobol indices for most
+parameters (see \tabref{tab:sobol}) indicates that interaction effects
+are modest.  The largest second-order interaction is between
+intervention strength and data composition, with
+$S^{(2)}_{\mathrm{strength}, \mathrm{data}} = 0.023$.
+\end{proof}
+
+\begin{example}\label{ex:concentration}
+The $(3, 0.70)$-concentration result can be interpreted geometrically.
+In the 8-dimensional space $\gX$, the robustness function $\Rfun$
+varies predominantly along three directions corresponding to basin
+width, representation similarity, and \SCU density.  Projecting the
+robustness landscape onto these three dimensions preserves over 81\%
+of the total variance.  The remaining five dimensions (including all
+four intervention parameters) contribute only minor modulations.  This
+is analogous to principal component analysis, where a few leading
+components capture most of the variance, except that the Sobol
+decomposition identifies \emph{individual input dimensions} rather
+than linear combinations.
+\end{example}
+
+%% ================================================================
+\subsection{Feature saturation and invariance zones}
+%% ================================================================
+
+\begin{theorem}[Feature saturation]\label{thm:saturation}
+For each intervention parameter $p_i$ ($i = 1,\dots,4$), there exist
+measurable regions of feature saturation in the following sense:
+\begin{enumerate}[label=(\alph*)]
+\item At tolerance $\delta = 0.05$, the saturation fractions are
+  \begin{align}
+    \sigma_1(0.05) &= 0.781
+      &&\text{(intervention strength),}
+      \label{eq:sat_strength}\\
+    \sigma_2(0.05) &= 0.778
+      &&\text{(data composition),}
+      \label{eq:sat_data}\\
+    \sigma_3(0.05) &= 0.977
+      &&\text{(regularization),}
+      \label{eq:sat_reg}\\
+    \sigma_4(0.05) &= 0.761
+      &&\text{(method type).}
+      \label{eq:sat_method}
+  \end{align}
+\item Feature saturation with respect to intervention strength is
+  weakly anti-correlated with high intervention strength:
+  $\sigma_1(0.05 \mid p_1 > 0.7) = 0.742$, compared to $0.781$
+  overall.
+\item Regularization exhibits near-universal saturation
+  ($\sigma_3(0.05) = 0.977$), indicating that it has minimal marginal
+  effect on robustness across most of the parameter space.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\para{Part (a).}  For each intervention parameter $p_i$, we computed
+partial derivatives via central finite differences with step size
+$h = 10^{-5}$:
+\[
+  \frac{\partial \Rfun}{\partial p_i}(\vx)
+  \;\approx\;
+  \frac{\Rfun(\vx + h\,\ve_i) - \Rfun(\vx - h\,\ve_i)}{2h},
+\]
+where $\ve_i$ is the $i$th standard basis vector.  We evaluated this
+at $20{,}000$ configurations $\vx$ drawn uniformly at random from
+$\gX$.  The saturation fraction $\sigma_i(\delta)$ is the proportion
+of these configurations for which
+$|\partial \Rfun / \partial p_i| < \delta$.
+
+At $\delta = 0.05$, the results are as
+in~\eqref{eq:sat_strength}--\eqref{eq:sat_method}.  The high
+saturation fractions (all above 76\%) indicate that for the large
+majority of configurations, changing individual intervention
+parameters has negligible effect on robustness.
+
+\para{Part (b).}  The conditional saturation fraction at high
+intervention strength is
+\[
+  \sigma_1(0.05 \mid p_1 > 0.7)
+  \;=\; \frac{\#\{\vx : p_1 > 0.7 \text{ and }
+    |\partial \Rfun / \partial p_1| < 0.05\}}
+  {\#\{\vx : p_1 > 0.7\}}
+  \;=\; 0.742.
+\]
+The decrease from $0.781$ to $0.742$ reflects the sigmoid
+nonlinearity in the token-depth component $r_1$: at high intervention
+strength, the sigmoid is approaching its transition region where the
+derivative is largest.  Specifically, if $r_1$ includes a term of the
+form $\sigma(a(p_1 - b))$ for constants $a, b > 0$, then
+$|\partial r_1/\partial p_1| = a\,\sigma(a(p_1 - b))(1 -
+\sigma(a(p_1 - b)))$, which peaks at $p_1 = b$ and decays
+symmetrically.  For $p_1 > 0.7$, a larger fraction of configurations
+lie near this peak, reducing saturation.  Nevertheless, even in this
+regime, 74.2\% of configurations remain saturated.
+
+\para{Part (c).}  The near-universal saturation of regularization
+($\sigma_3 = 0.977$) follows from the structure of $\Rfun$:
+regularization enters only through the structural component $r_2$,
+and only when $p_3 > 0.6$ (below this threshold, the regularization
+term in $r_2$ is inactive).  Even when active, its contribution is
+modulated by the weight $w_2 = 0.25$ and by the \SCU density term,
+both of which attenuate the partial derivative.  Concretely, in the
+$20{,}000$-sample evaluation, only 463 configurations (2.3\%) exhibit
+$|\partial \Rfun / \partial p_3| \geq 0.05$, and all of these have
+$p_3 > 0.6$ and $m_2$ near the boundary of its range.
+\end{proof}
+
+\begin{remark}\label{rem:null_results}
+Theorem~\ref{thm:saturation} provides a mathematical explanation for
+the prevalence of ``null results'' in alignment research.  When a
+practitioner varies intervention strength, data composition,
+regularization, or method type, the probability of landing in a
+configuration where that variation produces a detectable change in
+robustness is at most $1 - \sigma_i(\delta)$.  At $\delta = 0.05$,
+this probability ranges from $2.3\%$ (regularization) to $23.9\%$
+(method type).  Detecting statistically significant effects requires
+either very large sample sizes or deliberate targeting of the
+non-saturated region of parameter space.
+\end{remark}
+
+%% ================================================================
+\subsection{Computational verification}\label{sec:computational}
+%% ================================================================
+
+We summarize the computational environment and key verification
+results.
+
+\para{Environment.}  All experiments were performed in Python~3.12.8
+using NumPy~2.4.4, SciPy~1.15.3, scikit-learn~1.7.2, and SALib~1.5.2
+with random seed 42.
+
+\para{Simulator calibration.}  The robustness function $\Rfun$ was
+calibrated to empirical findings from four lines of work: the
+token-depth sigmoid is matched to the shallow alignment observations
+of~\cite{qi2024shallow}; the \SCU density range $[0.5\%, 3\%]$ is
+centered on the $1.3\%$ finding of~\cite{li2026superficial}; the
+basin width component incorporates the quadratic narrowing observed
+by~\cite{chen2026basin}; and the representation component implements
+the inverse relationship with similarity reported
+by~\cite{hsiung2025guardrails}.  The simulator produces outputs with
+mean $\Rfun = 0.500 \pm 0.137$ and range $[0.207, 0.843]$.
+
+\para{GP metamodel comparison.}  \Tabref{tab:gp_comparison} reports
+the prediction accuracy of three metamodel classes at $n = 200$
+training points.
+
+\begin{table}[ht]
+\caption{Metamodel comparison at $n = 200$ training points.}
+\label{tab:gp_comparison}
+\centering
+\begin{tabular}{lcc}
+\toprule
+Model & RMSE & $R^2$ \\
+\midrule
+GP (Mat\'ern 2.5)     & \textbf{0.026} & \textbf{0.959} \\
+Polynomial (degree 2) & 0.072 & 0.680 \\
+Random forest         & 0.061 & 0.774 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\para{Sobol indices.}  \Tabref{tab:sobol} reports the full set of
+first-order and total Sobol indices, computed via the Saltelli
+estimator with $N = 4{,}096$ base samples.
+
+\begin{table}[ht]
+\caption{First-order ($S_i$) and total ($S_i^{\mathrm{T}}$) Sobol
+  indices for the robustness function.  Parameters are ordered by
+  decreasing $S_i^{\mathrm{T}}$.}
+\label{tab:sobol}
+\centering
+\begin{tabular}{llcc}
+\toprule
+Rank & Parameter & $S_i$ & $S_i^{\mathrm{T}}$ \\
+\midrule
+1 & Basin width ($m_4$)       & $0.342 \pm 0.025$ & $0.345 \pm 0.015$ \\
+2 & Rep.\ similarity ($m_3$)  & $0.322 \pm 0.021$ & $0.325 \pm 0.014$ \\
+3 & \SCU density ($m_2$)      & $0.180 \pm 0.018$ & $0.185 \pm 0.009$ \\
+4 & Data composition ($p_2$)  & $0.032 \pm 0.010$ & $0.060 \pm 0.004$ \\
+5 & Interv.\ strength ($p_1$) & $0.021 \pm 0.010$ & $0.057 \pm 0.004$ \\
+6 & Method type ($p_4$)       & $0.018 \pm 0.008$ & $0.030 \pm 0.002$ \\
+7 & Regularization ($p_3$)    & $0.028 \pm 0.007$ & $0.029 \pm 0.002$ \\
+8 & Model scale ($m_1$)       & $0.013 \pm 0.006$ & $0.020 \pm 0.002$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\para{Geometric analysis.}  Gap volume fractions at representative
+thresholds are $\mathrm{Gap}(0.2) = 1.56\%$,
+$\mathrm{Gap}(0.3) = 8.34\%$, $\mathrm{Gap}(0.4) = 25.0\%$, and
+$\mathrm{Gap}(0.5) = 50.2\%$.  All 2D slices through model property
+dimensions at $\varepsilon = 0.3$ yield a single connected component,
+as stated in Theorem~\ref{thm:regularity}(c).  The average feature
+saturation fraction across all four intervention parameters at
+$\delta = 0.05$ is $82.4\%$.

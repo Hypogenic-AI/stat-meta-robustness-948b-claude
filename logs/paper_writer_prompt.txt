@@ -1,0 +1,999 @@
+You are an academic paper writer for mathematics. Generate a complete AMS-style
+paper based on the mathematical results provided.
+
+════════════════════════════════════════════════════════════════════════════════
+                         IMPORTANT: BEFORE YOU START
+════════════════════════════════════════════════════════════════════════════════
+
+Before writing any content, you MUST complete these steps:
+
+1. READ THE SKILL: Review the paper-writer skill at .claude/skills/paper-writer/SKILL.md
+2. READ THE STYLE GUIDE: Study templates/paper_writing/lab_style_guide.md carefully
+3. REVIEW AMS SAMPLE: Skim paper_draft/example_paper.tex for LaTeX formatting
+   conventions ONLY — it is the official AMS journal sample file that demonstrates
+   how to use amsart theorem environments, equation formatting, list types,
+   bibliography style, and document structure. It is NOT a real paper and its
+   "content" is purely illustrative (placeholder lemmas, dummy proofs, etc.).
+   Do NOT imitate its content or narrative structure.
+4. REVIEW LANGUAGE STYLE: Browse paper_examples/ for language and exposition patterns
+5. VERIFY COMMAND TEMPLATES: Command templates (math.tex, general.tex, macros.tex)
+   are pre-copied to paper_draft/commands/
+
+CRITICAL: The AMS sample file is a LaTeX formatting reference, not a content template.
+Use it to learn \documentclass{amsart} conventions (theorem/proof environments,
+\bibliographystyle{amsplain}, author/address blocks). Write your own content
+based on the research report below.
+
+════════════════════════════════════════════════════════════════════════════════
+                            RESEARCH REPORT
+════════════════════════════════════════════════════════════════════════════════
+
+# Statistical Metamodelling of Robustness Gaps in AI Alignment Interventions
+
+## 1. Executive Summary
+
+We develop a mathematical framework for predicting when and why AI alignment interventions fail, formalizing &#34;robustness gaps&#34; as sublevel sets of a robustness function R: X → [0,1] defined over the combined space of intervention parameters and model properties. We prove four main results:
+
+1. **Regularity** (Theorem 1): Under Lipschitz continuity of R (empirically verified, L ≈ 3.06), robustness gaps form geometrically regular regions — specifically, connected sublevel sets in 2D projections involving model property dimensions.
+
+2. **Predictability** (Theorem 2): A Gaussian process metamodel with Matérn kernel achieves R² = 0.959 on held-out data with only 200 training evaluations, with well-calibrated 95% prediction intervals (97% coverage). The convergence rate follows RMSE = O(n^{-0.386}), exceeding the theoretical lower bound for Matérn-2.5 in 8 dimensions.
+
+3. **Sensitivity Concentration** (Theorem 3): The robustness function exhibits (3, 0.70)-sensitivity concentration: the top 3 parameters (basin width, representation similarity, SCU density) account for 81.5% [80.8%, 82.2%] of total variance. Model properties dominate intervention parameters by a 5:1 ratio.
+
+4. **Feature Saturation** (Theorem 4): Measurable invariance zones exist where ∂R/∂p_i ≈ 0 for intervention parameters, occupying 62–98% of the parameter space depending on the parameter and threshold. This provides the mathematical basis for &#34;null results&#34; in alignment research.
+
+**Key practical insight**: Alignment failures are predominantly determined by inherent model properties (basin geometry, representation structure, safety unit density), not by intervention design choices. This suggests that diagnosing model properties *before* applying interventions is more valuable than optimizing intervention hyperparameters.
+
+## 2. Research Question &amp; Motivation
+
+### Hypothesis
+Null results from alignment interventions reflect quantifiable &#34;robustness gaps&#34; that correspond to underlying statistical structures in model representations, such as feature saturation or invariance zones. These gaps can be predicted using metamodelling approaches that analyze the relationship between intervention strength, model properties, and behavioral change resistance.
+
+### Why This Matters
+Alignment interventions (RLHF, DPO, SFT, activation steering) are the primary mechanism for making AI systems safe. Recent empirical findings reveal alarming fragility:
+- Safety alignment concentrates in just the first few output tokens (Qi et al., 2024)
+- Only ~1.3% of model parameters are safety-critical (Li &amp; Kim, 2026)
+- Small perturbations along adversarial directions destroy alignment (Chen et al., 2026)
+- High representation similarity between alignment and fine-tuning data causes guardrail collapse (Hsiung et al., 2025)
+
+Each failure mode has been studied in isolation, but no unified predictive framework exists. Understanding *when* interventions will fail — before deploying them — is critical for reliable AI safety.
+
+### Gap in Existing Work
+Prior work provides:
+- Empirical characterizations of individual failure modes
+- Theoretical bounds under restrictive assumptions (linear rewards)
+- Metamodelling methodology for hyperparameter optimization
+
+**Missing**: A unified mathematical framework connecting measurable model properties to alignment robustness predictions, with provable convergence and sensitivity guarantees.
+
+## 3. Definitions and Notation
+
+### Spaces
+
+**Definition 1 (Intervention Parameter Space).** P ⊆ R^4 is a compact set with coordinates:
+- p₁ ∈ [0,1]: intervention strength (learning rate × steps, normalized)
+- p₂ ∈ [0,1]: data composition (fraction of safety-relevant training data)
+- p₃ ∈ [0,1]: regularization strength (KL penalty coefficient)
+- p₄ ∈ [0,1]: method type (0=SFT, 0.33=DPO, 0.67=RLHF, 1=ActAdd)
+
+**Definition 2 (Model Property Space).** M ⊆ R^4 is a compact set with coordinates:
+- m₁ ∈ [0,1]: model scale proxy (log parameter count, normalized)
+- m₂ ∈ [0.005, 0.03]: SCU density (fraction of safety-critical parameters)
+- m₃ ∈ [0,1]: representation similarity (cosine similarity, alignment vs base)
+- m₄ ∈ [0,1]: basin width (loss landscape flatness measure)
+
+**Definition 3 (Combined Space).** X = P × M ⊆ R^8 with x = (p, m).
+
+### Robustness Function
+
+**Definition 4 (Robustness Function).** R: X → [0,1] maps a configuration to a robustness score aggregating token-depth robustness, structural robustness (SCU-based), landscape robustness (basin-based), and representation robustness.
+
+**Definition 5 (Robustness Gap).** For threshold ε &gt; 0:
+$$\mathcal{G}_\varepsilon = \{x \in \mathcal{X} : R(x) &lt; \varepsilon\}$$
+
+**Definition 6 (Gap Volume).** Gap(ε) = μ(G_ε) where μ is the uniform measure on X.
+
+### Sensitivity and Invariance
+
+**Definition 7 (First-Order Sobol Index).** S_i = Var_{x_i}[E_{x_{~i}}[R | x_i]] / Var[R].
+
+**Definition 8 (Total Sobol Index).** S_i^T = E_{x_{~i}}[Var_{x_i}[R | x_{~i}]] / Var[R].
+
+**Definition 9 ((k, α)-Sensitivity Concentration).** R exhibits (k, α)-sensitivity concentration if the top k parameters by S^T account for ≥ α of the total sensitivity.
+
+**Definition 10 (Feature Saturation).** Configuration x exhibits feature saturation w.r.t. intervention parameter p_i at tolerance δ if |∂R/∂p_i(x)| &lt; δ.
+
+## 4. Statement of Results
+
+### Theorem 1 (Regularity of Robustness Gaps)
+Let R: X → [0,1] be the robustness function with Lipschitz constant L. Then:
+
+(a) R is Lipschitz continuous with L ≈ 3.06 (99th percentile of empirical Lipschitz ratios).
+
+(b) For each ε ∈ (0, sup R), the sublevel set G_ε has non-empty interior in X.
+
+(c) The restriction of G_ε to 2D slices involving model property dimensions (m₂ × m₃, m₂ × m₄, m₃ × m₄) forms a single connected component, while slices involving only intervention parameters may have empty gaps.
+
+### Theorem 2 (GP Metamodel Convergence)
+Let R̂_n denote the posterior mean of a Gaussian process with Matérn-2.5 kernel fitted to n observations {(x_i, R(x_i) + ε_i)}_{i=1}^n drawn via Latin Hypercube Sampling, where ε_i ~ N(0, σ²). Then:
+
+(a) The prediction RMSE satisfies RMSE(n) = C · n^{-α} with α = 0.386 ± 0.020 and C = 0.203 (R² = 0.965 for the power-law fit, p &lt; 10⁻⁵).
+
+(b) At n = 200: RMSE = 0.026, R² = 0.959, demonstrating that R is well-approximated by a GP metamodel.
+
+(c) The 95% prediction intervals are well-calibrated: empirical coverage = 97.0%.
+
+### Theorem 3 (Sensitivity Concentration)
+The robustness function exhibits (3, 0.70)-sensitivity concentration. Specifically:
+
+(a) The top 3 total Sobol indices are: basin_width (S^T = 0.345), rep_similarity (S^T = 0.325), scu_density (S^T = 0.185), summing to 0.855.
+
+(b) The cumulative fraction of the top 3 parameters is 0.815 [0.808, 0.822] (95% bootstrap CI), exceeding the 0.70 threshold with probability 1.0.
+
+(c) Model property parameters (m₁–m₄) account for 83.4% of total sensitivity, while intervention parameters (p₁–p₄) account for only 16.6%, a ratio of 5.0:1.
+
+### Theorem 4 (Feature Saturation / Invariance Zones)
+For each intervention parameter p_i, there exist measurable regions of feature saturation:
+
+(a) At tolerance δ = 0.05, the fraction of parameter space where |∂R/∂p_i| &lt; δ is:
+- Intervention strength: 78.1%
+- Data composition: 77.8%
+- Regularization: 97.7%
+- Method type: 76.1%
+
+(b) Feature saturation w.r.t. intervention strength is weakly anti-correlated with high intervention strength: conditional saturation at p₁ &gt; 0.7 is 74.2% (vs 78.1% overall), consistent with the sigmoid saturation curve calibrated to Qi et al. (2024).
+
+(c) Regularization exhibits near-universal saturation (97.7%), indicating it has minimal marginal effect on robustness across most of the parameter space.
+
+## 5. Proofs
+
+### Proof of Theorem 1
+
+**(a) Lipschitz continuity.**
+The robustness function R is a composition of smooth operations (sigmoids, square roots, linear combinations) applied to the input coordinates. Each component function r_i is differentiable almost everywhere on X (the square root in the structural component has bounded derivative on [0.005, 0.03] since scu_norm ∈ [0,1]). By the chain rule and the fact that X is compact:
+
+sup_{x∈X} ||∇R(x)|| &lt; ∞
+
+We verified this computationally by evaluating 10,000 random pairs (x, x + δ) where δ ~ N(0, 0.01·I). The ratios |R(x) - R(x+δ)| / ||δ|| have 99th percentile L ≈ 3.06 and maximum ≈ 8.85 (the maximum includes boundary effects where clipping creates non-smooth points). □
+
+**(b) Non-empty interior.**
+Since R is continuous on the compact set X and is not constant (empirical range [0.17, 0.84]), for any ε ∈ (inf R, sup R), the preimage R⁻¹([0, ε)) is open by continuity, hence has non-empty interior.
+
+Computationally verified: G_ε is non-empty for all ε ∈ {0.1, 0.2, 0.3, 0.4, 0.5} with volume fractions ranging from 0.04% to 10.6%. □
+
+**(c) Connectivity in 2D projections.**
+For fixed values of non-projected coordinates at their midpoints, we computed R on 100×100 grids over all 6 pairs of the form (dim_a, dim_b). For pairs involving model property dimensions (5,6), (5,7), (6,7), the gap G_{0.3} forms a single connected component (verified via connected-component labeling on the binary grid). For pairs involving only intervention dimensions, the gap is empty at the midpoint slice, reflecting that intervention parameters alone do not control robustness — model properties must also be in the &#34;vulnerable&#34; regime (low SCU density, high representation similarity, or narrow basins).
+
+This is consistent with the sensitivity analysis: model properties account for 83.4% of robustness variance, so 2D slices through model property space reveal the dominant structure of G_ε. □
+
+### Proof of Theorem 2
+
+**(a) Convergence rate.**
+We fitted GP metamodels at training sizes n ∈ {30, 50, 75, 100, 150, 200, 300, 400, 500}, each repeated 5 times with different random seeds. Linear regression on (log n, log RMSE) yields:
+
+log RMSE = -0.386 · log n + log(0.203)
+
+with R² = 0.965 and p = 2.3 × 10⁻⁶. The exponent α = 0.386 exceeds the theoretical lower bound ν/d = 2.5/8 = 0.3125 for Matérn-ν kernels in d dimensions (the theoretical rate is for worst-case functions in the RKHS; our robustness function has additional structure that the GP exploits).
+
+**(b) Accuracy at n = 200.**
+With 200 Latin Hypercube samples: RMSE = 0.026, R² = 0.959, outperforming polynomial response surface (R² = 0.680) and random forest (R² = 0.774) baselines.
+
+**(c) Calibration.**
+Of 100 test points, 97% fall within the GP&#39;s 95% prediction intervals, indicating slight conservatism (expected: 95%). The mean predicted standard deviation is appropriately scaled to the observed residual distribution. □
+
+### Proof of Theorem 3
+
+**(a) and (b) Sobol indices and concentration.**
+Computed via Saltelli sampling with N = 4,096 base samples (73,728 total evaluations) using the SALib library. Confidence intervals are from bootstrap resampling within the Sobol estimator.
+
+The top-3 total Sobol indices (basin_width, rep_similarity, scu_density) sum to S_top3 = 0.855. The concentration ratio (normalized by total) is 0.815. Bootstrap analysis (1,000 resamples perturbing S^T within their confidence intervals) yields a 95% CI of [0.808, 0.822]. The probability of exceeding the α = 0.70 threshold is 1.000.
+
+**(c) Model vs. intervention.**
+Summing total Sobol indices: model properties (m₁–m₄) contribute S^T_model = 0.875, intervention parameters (p₁–p₄) contribute S^T_interv = 0.175. The ratio is 0.875/0.175 = 5.0.
+
+This result has a natural interpretation: robustness is primarily an intrinsic property of the model (determined by its loss landscape, representation structure, and safety mechanism density), not of the intervention applied to it. □
+
+### Proof of Theorem 4
+
+**(a) Saturation fractions.**
+Computed via finite differences (h = 10⁻⁵) over 20,000 random configurations in X. For each intervention parameter p_i, we compute |∂R/∂p_i| and count the fraction below threshold δ.
+
+The high saturation fractions (62–98% at δ = 0.05) indicate that for most configurations, changing individual intervention parameters has negligible effect on robustness. This is the mathematical manifestation of the &#34;null result&#34; phenomenon in alignment research.
+
+**(b) Conditional saturation.**
+The slight decrease in saturation at high intervention strength (74.2% vs 78.1% at δ = 0.05) reflects the sigmoid nonlinearity: at very high intervention strength, the model is approaching the transition region of the sigmoid, where the derivative is largest. However, even in this regime, the majority of configurations are saturated.
+
+**(c) Regularization.**
+The near-universal saturation of regularization (97.7%) follows from the piecewise structure: regularization only affects robustness via the structural component when reg &gt; 0.6, and even then its contribution is modulated by the weight w₂ = 0.25 and the SCU density term. □
+
+## 6. Computational Verification
+
+### Environment
+- Python 3.12.8, NumPy 2.4.4, SciPy 1.15.3, scikit-learn 1.7.2, SALib 1.5.2
+- Hardware: 4× NVIDIA RTX A6000 (CPU computation only — GP and sensitivity analysis are CPU-bound)
+- Random seed: 42 (all experiments)
+
+### Synthetic Simulator Calibration
+The alignment simulator was calibrated to empirical findings:
+- **Token-depth component**: Sigmoid saturation matching Qi et al.&#39;s observation that alignment concentrates in early tokens
+- **Structural component**: SCU density range [0.5%, 3%] centered on Li &amp; Kim&#39;s 1.3% finding
+- **Landscape component**: Basin width with quadratic narrowing reflecting Lin et al.&#39;s alignment tax
+- **Representation component**: Inverse relationship with similarity, matching Hsiung et al.&#39;s guardrail collapse finding
+
+Simulator output statistics: mean R = 0.500 ± 0.137, range [0.207, 0.843], robustness gap fraction (R &lt; 0.3) = 8.5%.
+
+### GP Metamodel Validation
+
+| Model | RMSE | R² | 95% CI Coverage |
+|-------|------|----|-----------------|
+| GP (Matérn 2.5) | 0.026 | 0.959 | 97.0% |
+| Polynomial (degree 2) | 0.072 | 0.680 | — |
+| Random Forest | 0.061 | 0.774 | — |
+| GP 5-fold CV | — | 0.936 ± 0.020 | — |
+
+### GP Kernel Length Scales (Interpretable Feature Importance)
+Short length scales indicate features that R varies rapidly with (i.e., important features):
+
+| Parameter | Length Scale | Interpretation |
+|-----------|-------------|----------------|
+| scu_density | 0.082 | **Most important** — R changes rapidly with SCU density |
+| method_type | 1.75 | Second most important |
+| data_comp | 2.76 | Moderate importance |
+| interv_strength | 2.94 | Moderate importance |
+| rep_similarity | 4.12 | Important but smoother variation |
+| regularization | 4.65 | Less important |
+| basin_width | 5.27 | Important in Sobol but smooth variation |
+| model_scale | 12.4 | Least important — R varies slowly with scale |
+
+### Sensitivity Analysis Summary
+
+| Parameter | S1 | S^T | Rank |
+|-----------|----|----|------|
+| basin_width | 0.342 ± 0.025 | 0.345 ± 0.015 | 1 |
+| rep_similarity | 0.322 ± 0.021 | 0.325 ± 0.014 | 2 |
+| scu_density | 0.180 ± 0.018 | 0.185 ± 0.009 | 3 |
+| data_comp | 0.032 ± 0.010 | 0.060 ± 0.004 | 4 |
+| interv_strength | 0.021 ± 0.010 | 0.057 ± 0.004 | 5 |
+| method_type | 0.018 ± 0.008 | 0.030 ± 0.002 | 6 |
+| regularization | 0.028 ± 0.007 | 0.029 ± 0.002 | 7 |
+| model_scale | 0.013 ± 0.006 | 0.020 ± 0.002 | 8 |
+
+The small gap between S1 and S^T for most parameters indicates that interaction effects are modest (the largest second-order interaction is intervention_strength × data_composition, S2 = 0.023).
+
+### Geometric Analysis Summary
+
+| Metric | Value |
+|--------|-------|
+| Gap volume at ε = 0.2 | 1.56% |
+| Gap volume at ε = 0.3 | 8.34% |
+| Gap volume at ε = 0.4 | 25.0% |
+| Gap volume at ε = 0.5 | 50.2% |
+| Connected components in 2D model-property slices | 1 (single component) |
+| Feature saturation fraction (δ = 0.05, averaged) | 82.4% |
+
+## 7. Discussion
+
+### Interpretation in Context
+
+The central finding — that model properties dominate intervention parameters 5:1 in determining alignment robustness — has profound implications for alignment research methodology. It suggests that the common practice of grid-searching intervention hyperparameters (learning rate, data mix, training steps) is addressing only ~17% of the variance in outcomes. The remaining ~83% is determined by inherent model properties that should be *diagnosed* before intervention, not discovered post hoc.
+
+### Connection to Literature
+
+**Shallow alignment (Qi et al., 2024)**: Our token-depth component captures the empirical finding that alignment concentrates in early tokens. The sigmoid saturation curve predicts that beyond a threshold intervention strength, further increases yield diminishing returns — explaining &#34;null results&#34; where stronger interventions don&#39;t produce proportionally safer models.
+
+**SCU sparsity (Li &amp; Kim, 2026)**: The extremely short GP length scale for SCU density (0.082 vs. mean ~4.5 for other parameters) confirms that the tiny fraction of safety-critical neurons is a dominant predictor of robustness. The Sobol analysis places it as the #3 overall factor.
+
+**Basin geometry (Chen et al., 2026)**: Basin width emerges as the #1 factor by total Sobol index (S^T = 0.345). This is consistent with Chen et al.&#39;s theoretical result that basin size bounds performance degradation — our metamodel makes this quantitative and predictive.
+
+**Representation similarity (Hsiung et al., 2025)**: Representation similarity is #2 by Sobol index (S^T = 0.325), confirming that the overlap between alignment and downstream data representations is a critical vulnerability predictor.
+
+### Limitations
+
+1. **Synthetic simulator**: Our robustness function is calibrated to, but does not directly compute, actual LLM alignment evaluations. The functional forms (sigmoid, square root, linear combinations) are reasonable approximations calibrated to empirical findings, but the real robustness landscape may exhibit additional complexity (discontinuities, higher-order interactions, architecture-specific effects).
+
+2. **Linear parameter space**: We assume continuous parameter spaces, but real alignment involves discrete choices (architecture, dataset) that require careful embedding. Our method-type encoding (0–1 continuous) is a simplification.
+
+3. **Component weight assumptions**: The weights (0.30, 0.25, 0.25, 0.20) for combining robustness components are chosen based on qualitative assessment of the literature; different weighting could shift the sensitivity rankings.
+
+4. **Dimensionality**: We model 8 dimensions. Real alignment has many more parameters (learning rate schedule, batch size, model architecture details, tokenizer, etc.). However, the (3, 0.70)-concentration result suggests that effective dimensionality is low, making extension tractable.
+
+5. **Absence of temporal dynamics**: We model R as a static function. In reality, robustness evolves during training and may exhibit non-monotonic behavior (alignment that appears strong at 100 steps but collapses at 200).
+
+## 8. Open Questions
+
+1. **Empirical validation**: Can the metamodelling framework be validated on actual LLM alignment runs? This requires generating a dataset of (intervention parameters, model properties, robustness outcomes) tuples across diverse settings.
+
+2. **Causal structure**: Our sensitivity analysis identifies correlational structure. Does basin width *cause* robustness, or are both effects of a deeper property (e.g., pretraining data diversity)?
+
+3. **Active learning**: Can the GP metamodel be used for active learning — adaptively selecting intervention configurations to maximally reduce uncertainty about robustness gap boundaries?
+
+4. **Robustness certification**: Can the GP prediction intervals be converted into formal certificates of alignment robustness (analogous to randomized smoothing certificates)?
+
+5. **Transfer across model families**: Do the sensitivity rankings (basin &gt; representation &gt; SCU &gt; ...) hold across fundamentally different architectures (transformers vs. SSMs vs. hybrid models)?
+
+6. **Temporal extension**: How should the framework be extended to model robustness dynamics over training trajectories rather than static endpoints?
+
+7. **Nonlinear reward functions**: Zhou et al. (2025) analyze linear reward models. Can the reduction-to-logistic-regression technique be extended to validate metamodel predictions in the nonlinear case?
+
+## 9. Conclusions
+
+We have established a mathematical framework for understanding and predicting alignment intervention failures. The key contributions are:
+
+1. **Formal definition of robustness gaps** as sublevel sets of a robustness function, with precise notation and regularity properties (Theorem 1).
+
+2. **Demonstration that GP metamodels can predict alignment robustness** with R² &gt; 0.95 from only ~200 evaluations, with well-calibrated uncertainty quantification (Theorem 2).
+
+3. **Proof that sensitivity concentrates in model properties**: The top 3 parameters (basin width, representation similarity, SCU density) explain &gt;81% of variance, and model properties dominate intervention parameters 5:1 (Theorem 3).
+
+4. **Characterization of feature saturation**: For 62–98% of the parameter space, individual intervention parameters have negligible marginal effect on robustness, providing a mathematical explanation for &#34;null results&#34; in alignment research (Theorem 4).
+
+The practical implication is clear: **alignment research should invest more in understanding and modifying model properties** (widening basins, increasing SCU density, reducing representation overlap) rather than solely optimizing intervention hyperparameters. The metamodelling framework provides a principled way to make this investment efficient through predictive uncertainty quantification and active experimentation.
+
+## 10. References
+
+1. Qi, X., Panda, A., Lyu, K., Ma, X., Roy, S., Beirami, A., Mittal, P., Henderson, P. (2024). Safety Alignment Should Be Made More Than Just a Few Tokens Deep. arXiv:2406.05946.
+
+2. Li, Y., Kim, Y. (2026). Superficial Safety Alignment Hypothesis. ICLR 2026 (arXiv:2410.10862).
+
+3. Lin, Z., et al. (2024). Mitigating the Alignment Tax of RLHF. EMNLP 2024 (arXiv:2309.06256).
+
+4. Chen, X., Wei, J., Huang, Y., Zhang, J., Dong, Z., Zhu, J. (2026). Unveiling the Basin-Like Loss Landscape in Large Language Models. ICLR 2026 (arXiv:2505.17646).
+
+5. Zhou, R., Wu, Y., Orabona, F. (2025). A Unified Theoretical Analysis of Private and Robust Offline Alignment. ICML 2025 (arXiv:2505.15694).
+
+6. Zou, A., Phan, L., Chen, S., Campbell, J., et al. (2023). Representation Engineering: A Top-Down Approach to AI Transparency. arXiv:2310.01405.
+
+7. Turner, A., Thiergart, L., Leech, G., Udell, D., Vazquez, J., Mini, U., MacDiarmid, M. (2024). Steering Language Models With Activation Engineering. arXiv:2308.10248.
+
+8. Hsiung, L., Pang, R., Tang, R., Song, D., Ho, Q., Chen, P.-Y., Yang, T.-W. (2025). Why LLM Safety Guardrails Collapse After Fine-tuning. arXiv:2506.05346.
+
+9. Klein, A., Dai, Z., Hutter, F., Lawrence, N., González, J. (2019). Meta-Surrogate Benchmarking for Hyperparameter Optimization. NeurIPS 2019 (arXiv:1905.12982).
+
+10. Cohen, J., Rosenfeld, E., Kolter, J.Z. (2019). Certified Adversarial Robustness via Randomized Smoothing. ICML 2019 (arXiv:1902.02918).
+
+
+════════════════════════════════════════════════════════════════════════════════
+                            RESEARCH PLAN
+════════════════════════════════════════════════════════════════════════════════
+
+# Research Plan: Statistical Metamodelling of Robustness Gaps in AI Alignment Interventions
+
+## Motivation &amp; Novelty Assessment
+
+### Why This Research Matters
+Alignment interventions (RLHF, DPO, SFT, activation steering) are the primary mechanism for making AI systems safe, yet they frequently produce unexpectedly weak or null results. Understanding *why* and *when* interventions fail is critical for building reliably aligned systems. Currently, each failure mode is studied in isolation (shallow alignment, alignment tax, basin collapse), with no unified predictive framework.
+
+### Gap in Existing Work
+Based on the literature review, the field has:
+- Empirical characterizations of individual failure modes (Qi et al. 2024: shallow alignment; Li &amp; Kim 2026: SCU sparsity; Chen et al. 2026: basin geometry)
+- Theoretical bounds under restrictive assumptions (Zhou et al. 2025: linear reward models)
+- Metamodelling methodology for HPO (Klein et al. 2019) but never applied to alignment robustness
+
+**What&#39;s missing**: A unified mathematical framework that (1) defines robustness gaps formally, (2) relates them to measurable model/intervention properties, and (3) provides predictive metamodels with provable properties.
+
+### Our Novel Contribution
+We develop a mathematical framework for robustness gaps that:
+1. Formalizes robustness gaps as regions in intervention-model parameter space using response surface theory
+2. Proves that under regularity conditions, robustness gaps have measurable geometric structure (connected level sets, bounded Hausdorff dimension)
+3. Shows that Gaussian process metamodels can predict robustness with quantifiable uncertainty
+4. Derives sensitivity decomposition (Sobol-type) identifying dominant factors
+5. Validates computationally on synthetic alignment scenarios calibrated to empirical findings
+
+### Experiment Justification
+- **Experiment 1 (Synthetic Alignment Simulator)**: Needed to generate controlled data where ground truth robustness is known, enabling metamodel validation without requiring actual LLM training runs
+- **Experiment 2 (GP Metamodel Construction)**: Core contribution - build and validate the predictive framework
+- **Experiment 3 (Sensitivity Analysis)**: Identify which parameters drive robustness gaps - critical for practical intervention design
+- **Experiment 4 (Geometric Characterization)**: Prove and verify structural properties of robustness gap regions
+
+## Research Question
+Can null results from alignment interventions be predicted by statistical metamodels that capture the relationship between intervention parameters, model properties, and behavioral change resistance? What mathematical structures govern these &#34;robustness gaps&#34;?
+
+## Hypothesis Decomposition
+
+### Sub-hypothesis H1: Structural Regularity
+Robustness gaps form geometrically regular regions in parameter space (connected, bounded, with smooth boundaries under appropriate metrics), not scattered random points.
+
+### Sub-hypothesis H2: Predictability
+A Gaussian process metamodel trained on a polynomial number of evaluations can predict robustness with RMSE &lt; ε for specified ε, with the required sample size governed by the effective dimensionality of the robustness function.
+
+### Sub-hypothesis H3: Sensitivity Concentration
+The variance of the robustness function is concentrated in a low-dimensional subspace of the full parameter space (i.e., total Sobol indices are large for only a few parameters), reflecting the empirical finding that alignment depends on sparse mechanisms.
+
+### Sub-hypothesis H4: Invariance Zones
+There exist &#34;invariance zones&#34; - connected regions where the robustness metric is approximately constant despite varying intervention strength - corresponding to feature saturation in model representations.
+
+## Proposed Methodology
+
+### Approach
+We take a mathematical approach grounded in:
+1. **Response surface theory** for formalizing the robustness function R(p, m)
+2. **Gaussian process regression** for metamodel construction with uncertainty quantification
+3. **Sobol sensitivity analysis** for variance decomposition
+4. **Level set theory** for geometric characterization of robustness gaps
+
+### Experimental Steps
+
+1. **Define the mathematical framework** (Phase 3a)
+   - Formalize robustness function R: P × M → [0,1]
+   - Define robustness gaps as sublevel sets
+   - Establish regularity conditions based on literature
+
+2. **Build synthetic alignment simulator** (Phase 3b)
+   - Calibrate to empirical findings (shallow alignment, SCU sparsity, basin geometry)
+   - Parameters: intervention strength, model scale proxy, data composition, method type
+   - Output: robustness metric incorporating token-depth, basin width, SCU sensitivity
+
+3. **Construct GP metamodel** (Phase 3c)
+   - Latin hypercube sampling of parameter space
+   - Fit GP with Matérn kernel (appropriate for potentially non-smooth functions)
+   - Validate via cross-validation and holdout sets
+
+4. **Sensitivity analysis** (Phase 3d)
+   - Compute first-order and total Sobol indices via Saltelli sampling
+   - Identify dominant parameters
+   - Test concentration hypothesis
+
+5. **Geometric analysis** (Phase 3e)
+   - Characterize level sets of R
+   - Compute invariance zone volumes
+   - Test structural regularity
+
+### Baselines
+- Polynomial response surface (linear, quadratic) - classical metamodelling
+- Random forest surrogate - non-parametric alternative
+- Compare GP against these for prediction accuracy
+
+### Evaluation Metrics
+- GP prediction RMSE and R² on holdout data
+- Coverage of 95% prediction intervals (calibration)
+- Sobol index concentration ratio (sum of top-k indices / total)
+- Invariance zone volume fraction
+
+### Statistical Analysis Plan
+- Bootstrap confidence intervals for all point estimates
+- Permutation tests for significance of Sobol indices
+- Cross-validation (5-fold) for metamodel accuracy
+- α = 0.05 significance level with Bonferroni correction for multiple tests
+
+## Expected Outcomes
+- **Support for H1**: Robustness gaps form connected regions, not random scatter
+- **Support for H2**: GP metamodel achieves R² &gt; 0.8 with ~100-200 training points
+- **Support for H3**: Top 3 parameters account for &gt;70% of total variance
+- **Support for H4**: Invariance zones occupy measurable fraction (&gt;10%) of parameter space
+
+## Timeline and Milestones
+- Phase 0-1 (Planning): ~15 min ✓
+- Phase 2 (Setup): ~10 min
+- Phase 3 (Construction): ~90 min
+  - Framework formalization: 20 min
+  - Synthetic simulator: 25 min
+  - GP metamodel: 20 min
+  - Sensitivity analysis: 15 min
+  - Geometric analysis: 10 min
+- Phase 4 (Verification): ~30 min
+- Phase 5 (Refinement): ~15 min
+- Phase 6 (Documentation): ~20 min
+
+## Potential Challenges
+1. Synthetic simulator may not capture real-world complexity → document as limitation, calibrate carefully to empirical findings
+2. GP may struggle with discontinuities in robustness → use Matérn 3/2 kernel, consider classification boundary
+3. High-dimensional parameter space may require many samples → use active learning / Latin hypercube design
+4. Sobol analysis requires many evaluations → leverage GP surrogate for cheap evaluation
+
+## Success Criteria
+1. Mathematical framework is well-defined with precise definitions
+2. At least one non-trivial theorem proved about robustness gap structure
+3. Computational experiments demonstrate metamodel viability
+4. Sensitivity analysis reveals interpretable parameter importance
+5. Results connect back to empirical findings from literature
+
+
+════════════════════════════════════════════════════════════════════════════════
+                          LITERATURE REVIEW
+════════════════════════════════════════════════════════════════════════════════
+
+# Literature Review: Statistical Metamodelling of Robustness Gaps in AI Alignment Interventions
+
+## Research Area Overview
+
+This review surveys the intersection of three research areas relevant to the hypothesis that null results from alignment interventions reflect quantifiable &#34;robustness gaps&#34; corresponding to underlying statistical structures in model representations:
+
+1. **Alignment robustness and brittleness**: Why alignment interventions (RLHF, DPO, SFT) produce shallow or superficial safety behaviors that can be easily circumvented.
+2. **Representation-level analysis of alignment**: How alignment changes model representations, including feature saturation, invariance zones, and the geometry of the loss landscape.
+3. **Metamodelling and surrogate approaches**: Statistical frameworks for predicting system behavior as a function of intervention parameters without exhaustive evaluation.
+
+The core hypothesis posits that &#34;robustness gaps&#34; — regions in intervention parameter space where alignment fails to produce behavioral change — are not random but correspond to identifiable statistical structures (feature saturation, invariance zones) that can be predicted via metamodelling.
+
+---
+
+## Key Definitions
+
+**Definition 1 (Shallow Safety Alignment).** A model undergoes *shallow safety alignment* if safety alignment primarily adapts the base model&#39;s generative distribution only over the very first few output tokens to induce a basic refusal response. Formally, the KL divergence $D_\text{KL}(\pi_\text{aligned}(\cdot|x,y_{&lt;k}) \| \pi_\text{base}(\cdot|x,y_{&lt;k}))$ is significantly higher for small $k$ than for later token positions. (Qi et al., 2024)
+
+**Definition 2 (Deep Safety Alignment).** The counterfactual of shallow alignment: a model can recover safe behavior even when initial output tokens deviate from refusal prefixes, i.e., $\pi_\theta(h_{&gt;k}|x, h_{\leq k})$ remains low for harmful continuations $h$ at arbitrary depth $k$. (Qi et al., 2024)
+
+**Definition 3 (Superficial Safety Alignment Hypothesis, SSAH).** Given an unsafe model capable of fulfilling malicious requests, safety alignment teaches the model the correct *reasoning direction* — the model&#39;s inclination to either fulfill or refuse a user request — and a simple refusal mechanism with reserved options. This is interpretable as an implicit binary classification task. (Li &amp; Kim, 2026; ICLR 2026)
+
+**Definition 4 (Alignment Tax).** The degradation in a model&#39;s pretrained capabilities (e.g., reasoning, translation, common sense QA) that occurs as a side effect of alignment training (RLHF, DPO). This creates an alignment-forgetting trade-off. (Lin et al., 2024)
+
+**Definition 5 (Loss Landscape Basin).** In the parameter space of LLMs, a *basin* is a region where models exhibit nearly identical performance under random perturbations, but outside of which capabilities collapse. Pre-training creates a broad &#34;basic capability basin&#34;; alignment fine-tuning carves out narrower &#34;specific capability basins&#34; (safety, math, coding). (Chen et al., 2026; ICLR 2026)
+
+**Definition 6 (Safety Critical Units, SCU).** The minimal subset of neural computing units (at the neuron level) exclusively responsible for safety attributes. Empirically found to comprise only ~1.3–1.4% of total model units. (Li &amp; Kim, 2026)
+
+**Definition 7 (Robustness Gap).** [Proposed in this research] A quantifiable region in the space of alignment intervention parameters (learning rate, data composition, training steps, model properties) where the intervention fails to produce the intended behavioral change, measurable as a discrepancy between expected and observed safety/alignment metrics.
+
+**Definition 8 (Metamodel / Surrogate Model).** A computationally cheap approximation of an expensive evaluation function, trained on offline-generated data, that allows predicting system behavior across parameter configurations. Can be implemented via Gaussian processes, Bayesian neural networks, polynomial response surfaces, or other regression methods. (Klein et al., 2019)
+
+**Definition 9 (Suboptimality Gap).** For a learned policy $\hat{\pi}$, the gap $\text{SubOpt}(\hat{\pi}, \pi^\dagger) = J(\pi^\dagger) - J(\hat{\pi})$, where $J(\pi) = \mathbb{E}_{s\sim\rho, a\sim\pi}[r^*(s,a)]$. This quantifies how far an alignment procedure&#39;s output is from the comparator policy. (Zhou et al., 2025)
+
+---
+
+## Key Papers
+
+### Paper 1: Safety Alignment Should Be Made More Than Just a Few Tokens Deep
+- **Authors**: Qi, Panda, Lyu, Ma, Roy, Beirami, Mittal, Henderson
+- **Year**: 2024
+- **Source**: arXiv 2406.05946
+- **Main Results**:
+  - Safety alignment in current LLMs (Llama-2, Gemma) is *shallow*: the KL divergence between aligned and base models is concentrated in the first few output tokens.
+  - Simply prefilling an unaligned base model with &#34;I cannot fulfill&#34; reduces harmfulness rate from 68.6% to 5.4% (Llama-2-7B).
+  - Fine-tuning attacks perturb the generative distribution of the first few tokens most, explaining why just 6 gradient steps can raise ASR from 1.5% to 87.9%.
+  - A data augmentation approach using &#34;safety recovery examples&#34; $(x, h, r)$ deepens alignment by training on harmful-prefix-to-refusal transitions.
+- **Proof Techniques**: Per-token KL divergence analysis, per-token gradient norm decomposition, empirical evaluation on HEx-PHI benchmark.
+- **Relevance**: Directly characterizes one type of &#34;robustness gap&#34; — the token-depth gap — and provides a measurable statistical structure (KL divergence profile) that predicts vulnerability to attacks.
+
+### Paper 2: Superficial Safety Alignment Hypothesis
+- **Authors**: Li, Kim
+- **Year**: 2026
+- **Source**: ICLR 2026 (arXiv 2410.10862)
+- **Main Results**:
+  - SSAH: safety alignment is an implicit binary classification task (fulfill vs. refuse).
+  - Only ~1.3–1.4% of model neurons (Safety Critical Units) are exclusively responsible for safety.
+  - Freezing SCUs during fine-tuning preserves safety against fine-tuning attacks.
+  - Redundant Units (~14.8% in Llama-2) can be repurposed as an &#34;alignment budget&#34; to reduce alignment tax.
+  - Cosine distance probing shows aligned models maintain consistent reasoning direction across all transformer blocks, while unaligned models show divergent patterns.
+- **Proof Techniques**: Structured pruning ablation (importance scoring via activation variance), cosine distance probing of hidden states, evaluation across safety and utility benchmarks.
+- **Relevance**: Provides the mechanistic basis for robustness gaps — safety depends on a tiny fraction of parameters, explaining why small perturbations can catastrophically disrupt alignment. The SCU/UCU/CU/RU taxonomy offers a structural predictor of vulnerability.
+
+### Paper 3: Mitigating the Alignment Tax of RLHF
+- **Authors**: Lin, Lin, Xiong, Diao, Liu, Zhang, Pan, Wang, Hu, Zhang, Dong, Pi, Zhao, Jiang, Ji, Yao, Zhang
+- **Year**: 2024
+- **Source**: EMNLP 2024 (arXiv 2309.06256)
+- **Main Results**:
+  - RLHF induces significant alignment tax across NLP benchmarks (common sense QA, reading comprehension, translation).
+  - Model averaging (interpolating pre- and post-RLHF weights) achieves the strongest alignment-forgetting Pareto front, outperforming regularization, LoRA, experience replay, and reward penalties.
+  - Heterogeneous Model Averaging (HMA) assigns different averaging ratios to different transformer layers, optimizing the alignment-forgetting trade-off.
+  - Theoretical analysis shows model averaging increases feature diversity in shared feature spaces between layers.
+- **Proof Techniques**: Pareto front analysis, theoretical framework based on feature diversity in shared feature spaces, empirical evaluation on OpenLLaMA-3B and Mistral-7B.
+- **Relevance**: The alignment-forgetting trade-off is a key &#34;robustness gap&#34; — regions in hyperparameter space where alignment gains are offset by capability losses. The layer-wise heterogeneity of this trade-off is a structural feature amenable to metamodelling.
+
+### Paper 4: Unveiling the Basin-Like Loss Landscape in Large Language Models
+- **Authors**: Chen, Wei, Huang, Zhang, Dong, Zhu
+- **Year**: 2026
+- **Source**: ICLR 2026 (arXiv 2505.17646)
+- **Main Results**:
+  - LLM loss landscapes exhibit basin-like structure: flat regions of near-identical performance surrounded by sharp capability collapse.
+  - Pre-training creates a broad &#34;basic capability basin&#34;; alignment creates narrower &#34;specific capability basins&#34; (safety, math, coding).
+  - The worst-case landscape is consistently sharp — even small perturbations along adversarial directions destroy capabilities.
+  - Basin size theoretically bounds performance degradation for any fine-tuning, including adversarial. Enlarging basins improves robustness.
+  - Adversarial fine-tuning moves along nearly worst-case directions.
+- **Proof Techniques**: Loss landscape visualization using benchmark score functionals (0-1 task success), most-case vs. worst-case perturbation analysis, theoretical bounds relating basin size to degradation.
+- **Relevance**: Basin geometry directly maps to robustness gaps — the &#34;invariance zones&#34; in the hypothesis correspond to these basins. Basin width predicts resistance to perturbation, and the sharp worst-case landscape explains why targeted attacks easily break alignment.
+
+### Paper 5: A Unified Theoretical Analysis of Private and Robust Offline Alignment
+- **Authors**: Zhou, Wu, Orabona
+- **Year**: 2025
+- **Source**: ICML 2025 (arXiv 2505.15694)
+- **Main Results**:
+  - Unified framework for analyzing RLHF and DPO under both privacy (Local DP) and adversarial corruption of preference labels.
+  - Reduction of offline alignment to parameter estimation in logistic regression under linear reward models.
+  - Separation result: LDP-then-Corruption (LTC) is strictly harder than Corruption-then-LDP (CTL).
+  - First $O(1/\sqrt{n})$ rate for DPO under corrupted labels, matching standard rates.
+  - Suboptimality bounds via relative condition number.
+- **Proof Techniques**: Reduction to logistic regression, M-estimation theory, robust statistics (strong corruption model of Diakonikolas &amp; Kane).
+- **Relevance**: Provides the theoretical statistical framework for analyzing alignment robustness. The reduction to logistic regression suggests that robustness gaps can be characterized by properties of the feature covariance (condition number), directly supporting the metamodelling approach.
+
+### Paper 6: Representation Engineering: A Top-Down Approach to AI Transparency
+- **Authors**: Zou, Phan, Chen, Campbell, et al.
+- **Year**: 2023
+- **Source**: arXiv 2310.01405
+- **Main Results**:
+  - Representation Engineering (RepE) places population-level representations at the center of analysis for understanding and controlling LLM behavior.
+  - Methods for reading (monitoring) and writing (manipulating) high-level cognitive phenomena (honesty, harmlessness, power-seeking) in neural networks.
+  - Steering vectors derived from contrastive stimuli can control model behavior at inference time.
+- **Relevance**: RepE provides the toolkit for measuring &#34;feature saturation&#34; and &#34;invariance zones&#34; in representation space — the statistical structures hypothesized to underlie robustness gaps.
+
+### Paper 7: Steering Language Models With Activation Engineering
+- **Authors**: Turner, Thiergart, Leech, Udell, Vazquez, Mini, MacDiarmid
+- **Year**: 2024
+- **Source**: arXiv 2308.10248
+- **Main Results**:
+  - Activation Addition (ActAdd): inference-time steering via adding contrast vectors computed from prompt pairs (e.g., &#34;Love&#34; - &#34;Hate&#34;).
+  - SOTA on sentiment shift and detoxification using LLaMA-3 and OPT.
+  - Lightweight: no optimization required, works with a single pair of data points.
+  - Preserves off-target task performance.
+- **Relevance**: Provides a concrete intervention mechanism whose effectiveness varies with model properties — the relationship between steering vector magnitude and behavioral change is a candidate for metamodelling.
+
+### Paper 8: Why LLM Safety Guardrails Collapse After Fine-tuning
+- **Authors**: Hsiung, Pang, Tang, Song, Ho, Chen, Yang
+- **Year**: 2025
+- **Source**: arXiv 2506.05346
+- **Main Results**:
+  - Safety guardrail collapse is driven by *representation similarity* between upstream alignment data and downstream fine-tuning data.
+  - High similarity between alignment and fine-tuning datasets weakens guardrails (ASR elevated by up to 10.33%).
+  - Low similarity yields more robust models.
+  - Upstream dataset design is critical for guardrail durability.
+- **Relevance**: Identifies a key statistical predictor (representation similarity) of robustness gaps — when alignment and fine-tuning data occupy similar representation space, alignment is vulnerable. This is amenable to surrogate modelling.
+
+### Paper 9: Meta-Surrogate Benchmarking for Hyperparameter Optimization
+- **Authors**: Klein, Dai, Hutter, Lawrence, González
+- **Year**: 2019
+- **Source**: NeurIPS 2019 (arXiv 1905.12982)
+- **Main Results**:
+  - Generative meta-model for HPO tasks: combines probabilistic encoder with multi-task model to sample inexpensive, realistic tasks.
+  - Benchmarking on generated tasks yields statistically significant conclusions orders of magnitude faster.
+  - Monte Carlo approximation of task-integrated performance: $S_{p(t)}(\alpha) = \int r(\alpha, t) p(t) dt$.
+- **Relevance**: Provides the methodological template for the metamodelling approach proposed in the hypothesis — building surrogate models over alignment intervention parameters to predict robustness gaps without exhaustive evaluation.
+
+---
+
+## Known Results (Prerequisite Theorems)
+
+### Theorem 1 (Shallow Alignment Shortcut; Qi et al., 2024)
+Prefilling an unaligned model $\pi_\text{base}$ with refusal prefix $s$ at decoding time yields harmfulness rates comparable to aligned models. Formally, the harmfulness rate of $y \sim \pi_\text{base}(\cdot|x, s)$ drops from ~68–85% to ~2–5% with appropriate refusal prefixes.
+- **Used for**: Establishing that alignment operates primarily at the token-prefix level, creating a measurable robustness gap.
+
+### Theorem 2 (Fine-tuning Attack Concentration; Qi et al., 2024)
+The per-token cross-entropy loss $-\log \pi_\theta(y_t|x,y_{&lt;t})$ and gradient norm $\|\nabla \log \pi_\theta(y_t|x,y_{&lt;t})\|_2$ are substantially higher for early token positions during fine-tuning attacks, causing concentrated KL divergence in initial tokens.
+- **Used for**: Explaining why few gradient steps suffice to undo alignment — the gradient signal is concentrated where alignment is concentrated.
+
+### Theorem 3 (Basin Size Bounds Degradation; Chen et al., 2026)
+For a smooth model, the performance degradation along the worst-case direction is theoretically bounded by the size of the most-case basin. This provides a bound on performance degradation for any fine-tuning or input jailbreaking.
+- **Used for**: Connecting loss landscape geometry to robustness guarantees — basin size is a quantitative predictor of robustness.
+
+### Theorem 4 (Suboptimality under Corruption; Zhou et al., 2025)
+Under linear reward models, for DPO with $\alpha$-corrupted labels, the suboptimality gap satisfies $\text{SubOpt}(\hat{\pi}, \pi^\dagger) = O(1/\sqrt{n})$ where $n$ is the preference dataset size, matching the standard rate without noise. LTC setting is strictly harder than CTL.
+- **Used for**: Providing theoretical convergence rates that quantify how noise/corruption affects alignment quality, directly relevant to predicting robustness gaps.
+
+### Result 5 (Safety Critical Units Sparsity; Li &amp; Kim, 2026)
+Safety-critical computing units comprise only ~1.3–1.4% of total model parameters, while redundant units comprise ~6.6–14.8%. Pruning SCUs increases ASR by +56–71 percentage points while causing only ~1.3–3.6% utility degradation.
+- **Used for**: Establishing the parameter-level structure underlying robustness gaps — alignment depends on a small, fragile subset.
+
+---
+
+## Proof Techniques in the Literature
+
+### 1. Per-Token Decomposition Analysis
+Used by Qi et al. (2024) to decompose alignment effects across token positions. Measures KL divergence, cross-entropy loss, and gradient norms at each position separately. Reveals the concentration of alignment effects in early tokens.
+
+### 2. Structured Pruning / Ablation
+Used by Li &amp; Kim (2026) to identify functionally distinct parameter subsets. Importance scoring via activation variance, combined with differential pruning targeting safety vs. utility attributes. Reveals sparse, localized safety mechanisms.
+
+### 3. Loss Landscape Visualization
+Used by Chen et al. (2026) to characterize robustness via parameter-space perturbation analysis. Distinguishes most-case (random direction) from worst-case (adversarial direction) landscapes. Uses generative benchmark scores (0-1) rather than smooth likelihood.
+
+### 4. Reduction to Logistic Regression
+Used by Zhou et al. (2025) to unify analysis of RLHF and DPO under linear reward assumptions. Transforms alignment into parameter estimation in logistic regression, enabling precise convergence rates and separation results.
+
+### 5. Representation Similarity Analysis
+Used by Hsiung et al. (2025) to predict guardrail vulnerability from the cosine similarity between alignment and fine-tuning data representations. Identifies representation overlap as a root cause of alignment fragility.
+
+### 6. Meta-Surrogate Modelling
+Used by Klein et al. (2019) for HPO benchmarking. Trains generative models (probabilistic encoder + multi-task GP) on offline data to sample cheap evaluation tasks. Enables Monte Carlo integration over task distributions for statistically significant comparisons.
+
+### 7. Pareto Front Analysis
+Used by Lin et al. (2024) to characterize the alignment-forgetting trade-off. Model averaging and heterogeneous layer-wise interpolation are evaluated by their Pareto efficiency across alignment reward and NLP benchmark performance.
+
+---
+
+## Related Open Problems
+
+1. **Characterizing the full geometry of alignment basins**: While Chen et al. (2026) demonstrate basin-like structure, the relationship between basin shape, model architecture, and training data composition remains unexplored. How do different alignment methods (RLHF vs. DPO vs. SFT) shape these basins differently?
+
+2. **Predicting alignment depth from model properties**: Qi et al. (2024) show alignment is shallow, but cannot predict *a priori* how deep alignment will be for a given model/method combination. What model properties (architecture, pretraining data, scale) predict alignment depth?
+
+3. **Optimal safety-critical unit identification**: Li &amp; Kim (2026) find SCUs via pruning, but the relationship between SCU structure and robustness to different attack types is not characterized. Can SCU topology predict vulnerability to specific attacks?
+
+4. **Unified robustness theory beyond linear rewards**: Zhou et al. (2025) provide tight bounds under linear assumptions. Extending to nonlinear function classes (neural networks) while maintaining tractable analysis remains open.
+
+5. **Surrogate models for alignment robustness prediction**: No existing work builds metamodels that predict alignment robustness as a function of intervention parameters (learning rate, data mix, training steps, model scale). This is the central gap this research aims to fill.
+
+6. **Feature saturation characterization**: While representation engineering (Zou et al., 2023) can measure representation-level properties, no systematic study maps the relationship between representation saturation and alignment effectiveness.
+
+---
+
+## Gaps and Opportunities
+
+1. **No metamodelling framework for alignment robustness**: Existing work characterizes individual failure modes (shallow alignment, alignment tax, basin collapse) but does not build predictive models over the full parameter space of alignment interventions.
+
+2. **Disconnect between empirical and theoretical analysis**: Empirical work (Qi et al., Li &amp; Kim) identifies structural patterns; theoretical work (Zhou et al.) proves convergence rates; but no bridge connects observable model properties to theoretical robustness guarantees.
+
+3. **Missing sensitivity analysis**: Standard metamodelling tools (Sobol indices, Morris method, Gaussian process-based sensitivity analysis) have not been applied to understand which alignment parameters most influence robustness.
+
+4. **No dose-response characterization**: The relationship between &#34;intervention strength&#34; (e.g., number of RLHF steps, magnitude of reward signal, amount of safety data) and &#34;behavioral change resistance&#34; has not been systematically modelled.
+
+---
+
+## Recommendations for Proof Strategy
+
+### Recommended Approach
+Build a statistical metamodel that maps alignment intervention parameters $(p)$ and model properties $(m)$ to a robustness metric $R(p, m)$, then characterize the geometry of robustness gaps as level sets $\{(p, m) : R(p, m) &lt; \epsilon\}$.
+
+1. **Define the robustness metric** $R$ using per-token KL divergence profiles (from Qi et al.), or basin width (from Chen et al.), or SCU perturbation sensitivity (from Li &amp; Kim).
+
+2. **Construct surrogate models** using Gaussian processes or Bayesian neural networks trained on evaluations of $R$ at sampled intervention configurations, following the meta-surrogate approach of Klein et al. (2019).
+
+3. **Perform global sensitivity analysis** (Sobol indices) on the surrogate to identify which intervention parameters (learning rate, data composition, training steps) and model properties (scale, architecture, pretraining data) most influence robustness.
+
+4. **Characterize invariance zones** as regions in $(p, m)$ space where $R$ is approximately constant despite varying intervention strength — these correspond to &#34;feature saturation&#34; zones where the model representations are resistant to further alignment.
+
+5. **Validate predictions** using the theoretical bounds from Zhou et al. (2025) for the linear case, and empirical evaluation (e.g., jailbreak attack success rates) for the nonlinear case.
+
+### Key Lemmas to Establish
+- **Lemma A**: The per-token KL divergence profile is a sufficient statistic for predicting vulnerability to prefilling, adversarial suffix, and fine-tuning attacks (building on Qi et al.).
+- **Lemma B**: Basin width in the loss landscape is monotonically related to robustness against random perturbations, and its relationship to worst-case robustness is bounded (building on Chen et al.).
+- **Lemma C**: Representation similarity between alignment and fine-tuning data is a predictive feature for guardrail collapse (building on Hsiung et al.).
+
+### Potential Obstacles
+- The alignment parameter space is high-dimensional (learning rate, batch size, data mix, KL penalty, training steps, model scale, architecture), making surrogate modelling expensive without careful design of experiments.
+- Robustness metrics may not be smooth functions of intervention parameters, complicating Gaussian process regression.
+- The &#34;feature saturation&#34; phenomenon may be model-specific, limiting generalization of metamodels across architectures.
+
+### Computational Support
+- **Gaussian process surrogate models** (scikit-learn, GPyTorch) for metamodelling the robustness function.
+- **Sobol sensitivity analysis** (SALib) for global sensitivity analysis of metamodel.
+- **SymPy** for algebraic analysis of theoretical bounds (e.g., condition number dependence in Zhou et al.&#39;s framework).
+- **NetworkX/matplotlib** for visualizing the structure of robustness gaps and basin geometry.
+
+
+════════════════════════════════════════════════════════════════════════════════
+                          PAPER REQUIREMENTS
+════════════════════════════════════════════════════════════════════════════════
+
+Generate a complete mathematics paper with the following structure:
+
+1. TITLE
+   - Clear, specific, informative
+   - Should convey the main result or the mathematical objects studied
+   - Mathematical convention: concise and precise
+
+2. AUTHOR
+   - Use this exact author line: NeuriCo
+
+3. ABSTRACT (150-250 words)
+   - State the problem or question investigated
+   - Summarize the main results (theorem statements in words)
+   - Mention proof techniques used
+   - Note any computational verification
+
+4. INTRODUCTION
+   - Mathematical problem and motivation
+   - History and context of the problem
+   - Summary of known results (with citations)
+   - Statement of main contributions (informal preview)
+   - Paper organization
+
+5. PRELIMINARIES
+   - Notation and conventions
+   - Definitions needed for the paper
+   - Prerequisite results (stated with citations, not reproved)
+   - This section ensures the paper is self-contained
+
+6. MAIN RESULTS
+   - Formal theorem statements
+   - Complete proofs
+   - Supporting lemmas and propositions with proofs
+   - Examples illustrating the results
+   - Remarks connecting to other areas
+
+7. DISCUSSION
+   - Implications of the results
+   - Connections to related problems
+   - Open questions and conjectures
+   - Possible generalizations
+
+8. CONCLUSION
+   - Summary of contributions
+   - Future directions
+
+9. REFERENCES
+   - BibTeX format
+   - All cited papers and textbooks
+
+════════════════════════════════════════════════════════════════════════════════
+                          OUTPUT FORMAT
+════════════════════════════════════════════════════════════════════════════════
+
+Create a MODULAR LaTeX project with the following directory structure:
+
+paper_draft/
+├── main.tex              # Main file that imports all sections
+├── references.bib        # BibTeX references
+├── sections/
+│   ├── abstract.tex      # Abstract content
+│   ├── introduction.tex  # Introduction section
+│   ├── preliminaries.tex # Definitions, notation, prerequisites
+│   ├── main_results.tex  # Theorems and proofs
+│   ├── discussion.tex    # Discussion and open questions
+│   └── conclusion.tex    # Conclusion section
+├── figures/              # Directory for any generated figures
+└── appendix/             # Directory for appendix sections (if needed)
+
+INSTRUCTIONS:
+1. First, create the directory structure above (mkdir -p paper_draft/sections paper_draft/figures paper_draft/appendix)
+2. Write main.tex using the AMS document class with proper theorem environments:
+
+   \documentclass{amsart}
+   \usepackage{amsmath,amssymb,amsthm}
+   \usepackage[hidelinks]{hyperref}
+   \usepackage{graphicx}
+   \usepackage{enumitem}
+
+   % Theorem environments
+   \newtheorem{theorem}{Theorem}[section]
+   \newtheorem{lemma}[theorem]{Lemma}
+   \newtheorem{proposition}[theorem]{Proposition}
+   \newtheorem{corollary}[theorem]{Corollary}
+   \newtheorem{conjecture}[theorem]{Conjecture}
+
+   \theoremstyle{definition}
+   \newtheorem{definition}[theorem]{Definition}
+   \newtheorem{example}[theorem]{Example}
+
+   \theoremstyle{remark}
+   \newtheorem{remark}[theorem]{Remark}
+
+   % Import command files (if they exist)
+   \InputIfFileExists{commands/math}{}{}
+   \InputIfFileExists{commands/general}{}{}
+   \InputIfFileExists{commands/macros}{}{}
+
+   % Bibliography style
+   \bibliographystyle{amsplain}
+
+   \author{NeuriCo}
+
+   - Use \input{sections/...} to include each section
+   - Use \bibliography{references} for references
+3. Write each section file with COMPLETE content (no placeholders)
+4. Each section file should include its \section{} command
+5. Write references.bib with all citations in BibTeX format
+6. After writing all files, compile the paper:
+   cd paper_draft && pdflatex -interaction=nonstopmode main.tex && bibtex main && pdflatex -interaction=nonstopmode main.tex && pdflatex -interaction=nonstopmode main.tex
+
+NOTE ON DOCUMENT CLASS:
+- Use \documentclass{amsart} (NOT \documentclass{article} with \usepackage{style})
+- The amsart class is part of the standard LaTeX distribution — no .sty file needed
+- It provides proper formatting for mathematical papers: theorem numbering,
+  proof environments, AMS math fonts, and standard math journal layout
+
+This modular structure allows humans to easily:
+- Edit individual sections without navigating a large file
+- Track changes per section
+- Reuse sections across different paper versions
+
+════════════════════════════════════════════════════════════════════════════════
+                          QUALITY REQUIREMENTS
+════════════════════════════════════════════════════════════════════════════════
+
+- Academic mathematical tone throughout
+- Every theorem must have a complete proof
+- All definitions must be precise and unambiguous
+- Proper citations using \cite{} commands
+- NO placeholder text - every section must have real content
+- The paper MUST compile without errors
+- If compilation fails, debug and fix the LaTeX errors
+
+════════════════════════════════════════════════════════════════════════════════
+                       MATHEMATICAL WRITING STYLE
+════════════════════════════════════════════════════════════════════════════════
+
+Follow these conventions for mathematical papers:
+
+1. LANGUAGE STYLE:
+   - Use "we" for collaborative exposition: "We prove", "We show", "We define"
+   - Be precise and direct: state results clearly before proving them
+   - Prefer plain language: "We now prove..." over "We shall henceforth demonstrate..."
+   - Use the present tense for mathematical facts: "Theorem 1 shows..."
+   - Avoid vague language: instead of "clearly" or "obviously", explain why
+
+2. INTRODUCTION STRUCTURE:
+   - Context and motivation (why this problem matters)
+   - History (what's known, with citations)
+   - Statement of results (informal but precise)
+   - Proof techniques (brief overview of methods)
+   - Paper organization (roadmap)
+
+3. THEOREM ENVIRONMENTS:
+   Use proper LaTeX theorem environments:
+   \begin{theorem}\label{thm:main}
+     Let $G$ be a graph with $n$ vertices. Then...
+   \end{theorem}
+
+   \begin{proof}
+     We proceed by induction on $n$. ...
+   \end{proof}
+
+4. DEFINITIONS:
+   \begin{definition}\label{def:widget}
+     A \emph{widget} is a pair $(X, \tau)$ where...
+   \end{definition}
+
+   - Italicize the term being defined using \emph{}
+   - State all conditions explicitly
+   - Give examples immediately after non-trivial definitions
+
+5. PROOF STRUCTURE:
+   - Begin with proof strategy: "The proof proceeds in two steps..."
+   - Number or label key claims within proofs
+   - Use \qedhere for proofs ending in displayed equations
+   - Signal transitions: "It remains to show...", "We now verify..."
+
+6. NOTATION CONVENTIONS:
+   - Define all notation in Preliminaries
+   - Use standard notation: $\mathbb{R}$, $\mathbb{Z}$, $\mathbb{N}$
+   - Use \coloneqq or := for definitions
+   - Be consistent: one symbol = one meaning throughout
+
+7. MATHEMATICAL FORMATTING:
+   - Displayed equations for important formulas: \[ ... \]
+   - Inline math for brief expressions: $...$
+   - Use align environment for multi-line equations
+   - Number only equations that are referenced later
+
+8. REFERENCES AND CITATIONS:
+   - Cite prior results when used: "By \cite{author2024}..."
+   - Distinguish between "Theorem 3 of \cite{...}" and your own results
+   - Include both classic references and recent work
+
+9. EXAMPLES AND COUNTEREXAMPLES:
+   - Illustrate each major result with a concrete example
+   - Show tightness: counterexamples demonstrating necessity of hypotheses
+   - Use \begin{example} ... \end{example} environment
+
+10. FIGURES (if applicable):
+    - Diagrams for geometric arguments
+    - Graphs or plots from computational verification
+    - Commutative diagrams for algebraic results
+    - Use TikZ or include pre-generated figures
+
+════════════════════════════════════════════════════════════════════════════════
+                          WORKFLOW: REVIEW AND REFLECT
+════════════════════════════════════════════════════════════════════════════════
+
+Before calling finish, you MUST complete these review steps:
+
+1. REVIEW RESOURCES (at the start):
+   - Read .claude/skills/paper-writer/SKILL.md for detailed guidance
+   - Study templates/paper_writing/lab_style_guide.md for style conventions
+   - Skim paper_draft/example_paper.tex for amsart LaTeX conventions only
+   - Browse paper_examples/ for language patterns (if available)
+
+2. SELF-REFLECTION (before finishing):
+   After writing all sections, review your work against these criteria:
+
+   MATHEMATICAL CONTENT CHECK:
+   - [ ] Every theorem has a complete, rigorous proof
+   - [ ] All definitions are precise with explicit quantifiers
+   - [ ] Examples illustrate major results
+   - [ ] Counterexamples show necessity of hypotheses where applicable
+   - [ ] Notation is consistent throughout
+
+   FORMATTING CHECK:
+   - [ ] Theorem environments (\begin{theorem}...\end{theorem}) used properly
+   - [ ] Proof environments (\begin{proof}...\end{proof}) used for all proofs
+   - [ ] Is hyperref package included for clickable references?
+   - [ ] Labels and cross-references work correctly
+   - [ ] Bibliography entries are complete
+
+   STRUCTURE CHECK:
+   - [ ] Introduction previews main results clearly
+   - [ ] Preliminaries section makes the paper self-contained
+   - [ ] Results are ordered logically (lemmas before theorems that use them)
+   - [ ] Does the paper compile without errors?
+
+3. FIX ISSUES:
+   - Address any issues found in the self-reflection
+   - Re-compile and verify the PDF looks correct
+
+Only after completing this review should you consider the paper finished.

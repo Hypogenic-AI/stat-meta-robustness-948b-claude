@@ -1,0 +1,78 @@
+\section{Introduction}\label{sec:intro}
+
+Alignment interventions---reinforcement learning from human feedback
+(\RLHF), direct preference optimization (\DPO), supervised
+fine-tuning (\SFT), and activation steering
+(\ActAdd)---constitute the primary mechanism for making large
+language models safe.  Recent empirical work reveals that these
+interventions are alarmingly fragile.  Safety alignment concentrates
+in the first few output tokens and can be undone in as few as six
+gradient steps~\cite{qi2024shallow}.  Only approximately 1.3\% of
+model parameters are safety-critical, and pruning them raises the
+attack success rate by over 56 percentage
+points~\cite{li2026superficial}.  Small perturbations along
+adversarial directions in parameter space destroy
+alignment~\cite{chen2026basin}, and high representation similarity
+between alignment and fine-tuning data causes guardrail
+collapse~\cite{hsiung2025guardrails}.
+
+Each of these failure modes has been studied in isolation, but no
+unified predictive framework connects them.  On the theoretical side,
+Zhou, Wu, and Orabona~\cite{zhou2025unified} provide suboptimality
+bounds for offline alignment under linear reward models, while
+Klein~et~al.~\cite{klein2019meta} develop meta-surrogate methods for
+hyperparameter optimization.  Neither framework addresses the
+question of predicting alignment \emph{robustness} as a function of
+jointly varying intervention parameters and model properties.
+
+In this paper, we develop such a framework.  We formalize
+\emph{robustness gaps}---regions in parameter space where alignment
+interventions fail---as sublevel sets of a robustness function
+$\Rfun\colon \gX \to [0,1]$, where $\gX = \gP \times \gM$ is the
+product of an intervention parameter space $\gP \subseteq \sR^4$ and
+a model property space $\gM \subseteq \sR^4$.  Our main contributions
+are as follows.
+
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=0pt]
+
+\item We prove that under a Lipschitz condition (empirically verified
+  with $L \approx 3.06$), robustness gaps form geometrically regular
+  regions: their sublevel sets have non-empty interior and are
+  connected in 2D projections involving model property dimensions
+  (Theorem~\ref{thm:regularity}).
+
+\item We show that a Gaussian process metamodel with Mat\'ern-2.5
+  kernel predicts the robustness function with $R^{2} = 0.959$ from
+  200 training evaluations, with convergence rate
+  $\RMSE(n) = O(n^{-0.386})$ exceeding the minimax rate for Mat\'ern
+  kernels in eight dimensions
+  (Theorem~\ref{thm:convergence}).
+
+\item We establish $(3, 0.70)$-sensitivity concentration: the top
+  three parameters (basin width, representation similarity, safety
+  critical unit density) explain over 81\% of total variance, and
+  model properties dominate intervention parameters by a ratio of
+  $5{:}1$ (Theorem~\ref{thm:concentration}).
+
+\item We characterize \emph{feature saturation}: for each
+  intervention parameter, 62--98\% of configurations lie in invariance
+  zones where the marginal effect on robustness is negligible
+  (Theorem~\ref{thm:saturation}).
+
+\end{itemize}
+
+The practical implication is clear: alignment failures are
+predominantly determined by intrinsic model properties (basin
+geometry, representation structure, safety unit density), not by
+intervention design choices.  Diagnosing model properties
+\emph{before} applying interventions is more valuable than optimizing
+intervention hyperparameters.
+
+The paper is organized as follows.
+\Secref{sec:prelim} introduces notation, definitions, and
+prerequisite results.  \Secref{sec:results} states and proves the
+four main theorems.  \Secref{sec:computational} details the
+computational verification.  \Secref{sec:discussion} discusses
+implications, limitations, and open questions.
+\Secref{sec:conclusion} summarizes the contributions and outlines
+future directions.

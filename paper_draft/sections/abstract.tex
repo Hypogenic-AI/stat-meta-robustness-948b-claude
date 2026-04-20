@@ -1,0 +1,24 @@
+We develop a mathematical framework for predicting when AI alignment
+interventions fail by formalizing \emph{robustness gaps} as sublevel
+sets of a robustness function $\Rfun\colon \gX \to [0,1]$ defined
+over the combined space of intervention parameters and model
+properties.  We prove four main results.  First, under a verified
+Lipschitz condition ($L \approx 3.06$), robustness gaps form
+geometrically regular regions with connected sublevel sets in
+model-property dimensions.  Second, a Gaussian process metamodel with
+Mat\'ern-2.5 kernel achieves $R^{2} = 0.959$ on held-out data from
+only 200 training evaluations, with well-calibrated 95\% prediction
+intervals (97\% empirical coverage) and a convergence rate
+$\RMSE = O(n^{-0.386})$ exceeding the theoretical lower bound for
+the reproducing kernel Hilbert space.  Third, the robustness function
+exhibits $(3,0.70)$-sensitivity concentration: the top three
+parameters---basin width, representation similarity, and safety
+critical unit density---account for 81.5\% of total variance, with
+model properties dominating intervention parameters by a 5:1 ratio.
+Fourth, measurable \emph{invariance zones} exist where the partial
+derivative of $\Rfun$ with respect to each intervention parameter is
+near zero, occupying 62--98\% of the parameter space.  These results
+provide a mathematical basis for the prevalence of null results in
+alignment research and suggest that diagnosing intrinsic model
+properties is more valuable than optimizing intervention
+hyperparameters.

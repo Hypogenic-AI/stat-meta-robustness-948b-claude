@@ -1,0 +1,71 @@
+{
+  "S1": {
+    "interv_strength": 0.020872519603717107,
+    "data_comp": 0.03231639227166831,
+    "regularization": 0.02823854368090197,
+    "method_type": 0.01840402062091466,
+    "model_scale": 0.01328774324808008,
+    "scu_density": 0.17966374683159636,
+    "rep_similarity": 0.3215018107963243,
+    "basin_width": 0.3420013271491781
+  },
+  "S1_conf": {
+    "interv_strength": 0.011463656575403273,
+    "data_comp": 0.010105592594212101,
+    "regularization": 0.006978285776314988,
+    "method_type": 0.007683912410017352,
+    "model_scale": 0.006203395168433641,
+    "scu_density": 0.01843315748133222,
+    "rep_similarity": 0.021319444955392997,
+    "basin_width": 0.02506061469381323
+  },
+  "ST": {
+    "interv_strength": 0.056479689288134086,
+    "data_comp": 0.05960926590167479,
+    "regularization": 0.0288379530673907,
+    "method_type": 0.029719687028040793,
+    "model_scale": 0.01954244561576191,
+    "scu_density": 0.1848471756373808,
+    "rep_similarity": 0.32488243487938656,
+    "basin_width": 0.34531480797610337
+  },
+  "ST_conf": {
+    "interv_strength": 0.004086540983544749,
+    "data_comp": 0.004166465035298326,
+    "regularization": 0.0016499502576518498,
+    "method_type": 0.002034201993559567,
+    "model_scale": 0.0015675015474995062,
+    "scu_density": 0.009254148896184458,
+    "rep_similarity": 0.013768083287324899,
+    "basin_width": 0.015419100858505765
+  },
+  "concentration_k": 3,
+  "concentration_frac": 0.8149229428756662,
+  "top_interactions": [
+    {
+      "param1": "interv_strength",
+      "param2": "data_comp",
+      "S2": 0.023327896578498264
+    },
+    {
+      "param1": "interv_strength",
+      "param2": "method_type",
+      "S2": 0.009278962288948093
+    },
+    {
+      "param1": "regularization",
+      "param2": "model_scale",
+      "S2": -0.00362069541180003
+    },
+    {
+      "param1": "data_comp",
+      "param2": "method_type",
+      "S2": 0.0034706914968220537
+    },
+    {
+      "param1": "interv_strength",
+      "param2": "rep_similarity",
+      "S2": 0.0034634371527751395
+    }
+  ]
+}

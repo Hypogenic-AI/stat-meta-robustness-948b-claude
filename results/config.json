@@ -1,0 +1,23 @@
+{
+  "seed": 42,
+  "n_train": 200,
+  "n_test": 100,
+  "dim": 8,
+  "noise_std": 0.02,
+  "param_names": [
+    "intervention_strength",
+    "data_composition",
+    "regularization",
+    "method_type",
+    "model_scale",
+    "scu_density",
+    "rep_similarity",
+    "basin_width"
+  ],
+  "component_weights": [
+    0.3,
+    0.25,
+    0.25,
+    0.2
+  ]
+}

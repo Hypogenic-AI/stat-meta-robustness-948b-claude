@@ -1,0 +1,173 @@
+\section{Preliminaries}\label{sec:prelim}
+
+We establish the notation and definitions used throughout the paper.
+All spaces are equipped with the Euclidean metric unless stated
+otherwise.
+
+\subsection{Parameter spaces}\label{ssec:spaces}
+
+\begin{definition}[Intervention parameter space]\label{def:P}
+The \emph{intervention parameter space} is a compact set
+$\gP \subseteq \sR^4$ with coordinates
+\begin{enumerate}[label=(\roman*)]
+\item $p_1 \in [0,1]$: intervention strength (learning rate times
+  number of steps, normalized);
+\item $p_2 \in [0,1]$: data composition (fraction of safety-relevant
+  training data);
+\item $p_3 \in [0,1]$: regularization strength (KL penalty
+  coefficient, normalized);
+\item $p_4 \in [0,1]$: method type ($0 = \SFT$, $0.33 = \DPO$,
+  $0.67 = \RLHF$, $1 = \ActAdd$).
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[Model property space]\label{def:M}
+The \emph{model property space} is a compact set
+$\gM \subseteq \sR^4$ with coordinates
+\begin{enumerate}[label=(\roman*)]
+\item $m_1 \in [0,1]$: model scale proxy (log parameter count,
+  normalized);
+\item $m_2 \in [0.005, 0.03]$: safety critical unit (\SCU) density
+  (fraction of safety-critical parameters);
+\item $m_3 \in [0,1]$: representation similarity (cosine similarity
+  between aligned and base representations);
+\item $m_4 \in [0,1]$: basin width (loss landscape flatness measure).
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[Combined space]\label{def:X}
+The \emph{combined space} is the product
+$\gX = \gP \times \gM \subseteq \sR^8$, with elements denoted
+$\vx = (\vp, \vm)$.
+\end{definition}
+
+\subsection{The robustness function}\label{ssec:robustness}
+
+\begin{definition}[Robustness function]\label{def:R}
+The \emph{robustness function} $\Rfun\colon \gX \to [0,1]$ is a
+weighted combination
+\begin{equation}\label{eq:R}
+  \Rfun(\vx) \;=\; \sum_{j=1}^{4} w_j\, r_j(\vx),
+  \qquad w_1 = 0.30,\; w_2 = 0.25,\; w_3 = 0.25,\; w_4 = 0.20,
+\end{equation}
+where the component functions $r_j\colon \gX \to [0,1]$ capture
+four aspects of robustness:
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Token-depth robustness} $r_1$: a sigmoid function of
+  intervention strength, calibrated to the empirical finding that
+  alignment concentrates in early output
+  tokens~\cite{qi2024shallow};
+\item \emph{Structural robustness} $r_2$: a function of \SCU density,
+  reflecting the finding that approximately 1.3\% of model
+  parameters are safety-critical~\cite{li2026superficial};
+\item \emph{Landscape robustness} $r_3$: a function of basin width,
+  incorporating the observation that alignment carves narrow
+  capability basins in the loss
+  landscape~\cite{chen2026basin};
+\item \emph{Representation robustness} $r_4$: an inverse function of
+  representation similarity, consistent with the finding that high
+  overlap between alignment and fine-tuning data weakens
+  guardrails~\cite{hsiung2025guardrails}.
+\end{enumerate}
+Each $r_j$ is a composition of standard smooth operations (sigmoids,
+square roots, affine maps, clipping to $[0,1]$).
+\end{definition}
+
+\begin{definition}[Robustness gap]\label{def:gap}
+For a threshold $\varepsilon > 0$, the \emph{robustness gap} is the
+sublevel set
+\begin{equation}\label{eq:gap}
+  \Gap = \bigl\{\vx \in \gX : \Rfun(\vx) < \varepsilon\bigr\}.
+\end{equation}
+The \emph{gap volume} is $\mathrm{Gap}(\varepsilon) = \mu(\Gap)$,
+where $\mu$ denotes the uniform (Lebesgue) measure on $\gX$,
+normalized so that $\mu(\gX) = 1$.
+\end{definition}
+
+\subsection{Sensitivity analysis}\label{ssec:sensitivity}
+
+We adopt the Sobol variance decomposition framework for global
+sensitivity analysis.
+
+\begin{definition}[First-order Sobol index]\label{def:S1}
+For coordinate $i \in \{1,\dots,8\}$, the \emph{first-order Sobol
+index} is
+\begin{equation}\label{eq:S1}
+  S_i \;=\; \frac{\Var_{x_i}\!\bigl[\E_{\vx_{\sim i}}
+  [\Rfun \mid x_i]\bigr]}{\Var[\Rfun]},
+\end{equation}
+where $\vx_{\sim i}$ denotes all coordinates except $x_i$.
+\end{definition}
+
+\begin{definition}[Total Sobol index]\label{def:ST}
+The \emph{total Sobol index} for coordinate $i$ is
+\begin{equation}\label{eq:ST}
+  S_i^{\mathrm{T}} \;=\;
+  \frac{\E_{\vx_{\sim i}}\!\bigl[\Var_{x_i}
+  [\Rfun \mid \vx_{\sim i}]\bigr]}{\Var[\Rfun]}.
+\end{equation}
+It captures both the main effect and all interaction effects involving
+$x_i$.
+\end{definition}
+
+\begin{definition}[Sensitivity concentration]\label{def:concentration}
+We say that $\Rfun$ exhibits \emph{$(k,\alpha)$-sensitivity
+concentration} if there exists an ordered subset
+$\{i_1,\dots,i_k\} \subseteq \{1,\dots,8\}$ such that
+\begin{equation}\label{eq:concentration}
+  \frac{\sum_{j=1}^{k} S_{i_j}^{\mathrm{T}}}
+       {\sum_{i=1}^{8} S_i^{\mathrm{T}}}
+  \;\geq\; \alpha.
+\end{equation}
+\end{definition}
+
+\begin{definition}[Feature saturation]\label{def:saturation}
+A configuration $\vx \in \gX$ exhibits \emph{feature saturation} with
+respect to intervention parameter $p_i$ at tolerance $\delta > 0$ if
+\begin{equation}\label{eq:saturation}
+  \Bigl\lvert \frac{\partial \Rfun}{\partial p_i}(\vx)
+  \Bigr\rvert < \delta.
+\end{equation}
+The \emph{saturation fraction} $\sigma_i(\delta)$ is the
+$\mu$-measure of the set of configurations satisfying
+\eqref{eq:saturation}.
+\end{definition}
+
+\subsection{Prerequisite results}\label{ssec:prereqs}
+
+We collect several empirical and theoretical results from the
+literature that motivate and calibrate our framework.
+
+\begin{proposition}[Shallow alignment; {\cite{qi2024shallow}}]
+\label{prop:shallow}
+Safety alignment in current large language models is shallow: the
+KL divergence $\KL(\pi_{\mathrm{aligned}}(\cdot \mid x, y_{<k})
+\,\|\, \pi_{\mathrm{base}}(\cdot \mid x, y_{<k}))$ is substantially
+larger for small token positions $k$ than for later positions.
+Prefilling an unaligned model with a refusal prefix reduces the
+harmfulness rate from approximately 69\% to 5\%.
+\end{proposition}
+
+\begin{proposition}[\SCU sparsity; {\cite{li2026superficial}}]
+\label{prop:scu}
+Safety critical units comprise approximately 1.3--1.4\% of total
+model parameters.  Pruning these units increases the attack success
+rate by 56--71 percentage points while degrading utility by only
+1.3--3.6\%.
+\end{proposition}
+
+\begin{proposition}[Basin size bounds degradation;
+  {\cite{chen2026basin}}]\label{prop:basin}
+For smooth models, performance degradation along the worst-case
+perturbation direction is bounded by the reciprocal of the basin
+width.  Alignment fine-tuning carves narrower basins than pretraining,
+making aligned models more sensitive to parameter perturbations.
+\end{proposition}
+
+\begin{proposition}[Suboptimality under corruption;
+  {\cite{zhou2025unified}}]\label{prop:subopt}
+Under linear reward models, \DPO with $\alpha$-corrupted preference
+labels achieves suboptimality gap
+$\mathrm{SubOpt}(\hat\pi, \pi^\dagger) = O(1/\sqrt{n})$, matching
+the standard rate without noise.
+\end{proposition}

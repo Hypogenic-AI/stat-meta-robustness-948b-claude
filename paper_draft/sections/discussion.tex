@@ -1,0 +1,136 @@
+\section{Discussion}\label{sec:discussion}
+
+\subsection{Implications for alignment research}
+
+The central finding---that model properties dominate intervention
+parameters by a 5:1 ratio in determining robustness---has direct
+methodological implications.  The common practice of grid-searching
+intervention hyperparameters (learning rate, data mix, training steps)
+addresses at most 17\% of the variance in robustness outcomes.  The
+remaining 83\% is determined by intrinsic model properties that should
+be \emph{diagnosed} before intervention, not discovered post hoc.
+
+Theorem~\ref{thm:saturation} provides a mathematical basis for the
+prevalence of ``null results'' in alignment research: when 62--98\% of
+the parameter space exhibits feature saturation for intervention
+parameters, most hyperparameter configurations yield indistinguishable
+robustness outcomes.  Practitioners who observe that ``nothing seems
+to matter'' in alignment fine-tuning are detecting a genuine
+mathematical structure, not an artifact of insufficient
+experimentation.
+
+\subsection{Connection to the literature}
+
+Our results unify and extend several empirical findings.
+
+\para{Shallow alignment.}  The sigmoid saturation curve in the
+token-depth component of $\Rfun$ captures the observation of
+Qi~et~al.~\cite{qi2024shallow} that alignment concentrates in early
+tokens.  Theorem~\ref{thm:saturation}(b) shows that even at high
+intervention strength ($p_1 > 0.7$), 74.2\% of configurations remain
+saturated, quantifying the diminishing returns of stronger
+interventions.
+
+\para{\SCU sparsity.}  The extremely short GP kernel length scale for
+\SCU density ($\ell = 0.082$, compared to a mean of approximately 4.5
+for other parameters) confirms that the fraction of safety-critical
+neurons is a rapidly varying determinant of
+robustness~\cite{li2026superficial}.  The Sobol analysis places it as
+the third most important factor overall.
+
+\para{Basin geometry.}  Basin width emerges as the most important
+factor by total Sobol index ($S^{\mathrm{T}} = 0.345$), consistent
+with the theoretical result of Chen~et~al.~\cite{chen2026basin} that
+basin size bounds performance degradation.  Our metamodel makes this
+relationship quantitative and predictive.
+
+\para{Representation similarity.}  The second-ranked factor
+($S^{\mathrm{T}} = 0.325$) confirms the finding of
+Hsiung~et~al.~\cite{hsiung2025guardrails} that representation overlap
+between alignment and fine-tuning data is a critical vulnerability
+predictor.
+
+\subsection{Limitations}
+
+We discuss several limitations of the present framework.
+
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Synthetic simulator.}  The robustness function $\Rfun$ is
+  calibrated to empirical findings but does not directly compute
+  alignment evaluations on actual large language models.  The
+  functional forms (sigmoid, square root, affine combinations) are
+  reasonable approximations, but the real robustness landscape may
+  exhibit additional complexity such as discontinuities,
+  higher-order interactions, or architecture-specific effects.
+
+\item \emph{Continuous parameter space.}  We model all eight
+  dimensions as continuous.  In practice, alignment involves discrete
+  choices (architecture, dataset) that require careful embedding.  The
+  method-type encoding ($p_4 \in [0,1]$) is a simplification; a
+  categorical treatment would be more faithful.
+
+\item \emph{Component weights.}  The weights
+  $w_1 = 0.30, w_2 = 0.25, w_3 = 0.25, w_4 = 0.20$ in the
+  definition of $\Rfun$ are chosen based on qualitative assessment of
+  the literature.  Different weighting could shift the sensitivity
+  rankings, though the dominance of model properties over intervention
+  parameters is robust to moderate perturbations of the weights.
+
+\item \emph{Static analysis.}  We model $\Rfun$ as a static function
+  of eight variables.  In reality, robustness evolves during training
+  and may exhibit non-monotonic behavior---alignment that appears
+  strong at 100 steps but collapses at 200.
+
+\item \emph{Dimensionality.}  Eight dimensions is a simplification of
+  the full alignment parameter space.  However, the
+  $(3,0.70)$-concentration result of Theorem~\ref{thm:concentration}
+  suggests that the effective dimensionality is low, which is
+  encouraging for scalability.
+\end{enumerate}
+
+\subsection{Open questions}
+
+We conclude the discussion with several open problems motivated by
+this work.
+
+\begin{conjecture}[Empirical validation]\label{conj:empirical}
+The sensitivity rankings (basin width $>$ representation similarity
+$>$ \SCU density $> \cdots$) established in
+Theorem~\ref{thm:concentration} for the synthetic robustness function
+hold, up to permutation of the top two, for actual large language
+model alignment evaluated on standard safety benchmarks.
+\end{conjecture}
+
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Causal structure.}  Our sensitivity analysis is
+  correlational.  Does basin width \emph{cause} robustness, or are
+  both effects of a deeper property such as pretraining data
+  diversity?  Interventional experiments that widen basins (via
+  sharpness-aware minimization, for example) and measure robustness
+  changes would address this question.
+
+\item \emph{Active learning.}  Can the GP metamodel be used for active
+  learning---adaptively selecting intervention configurations to
+  maximally reduce uncertainty about robustness gap boundaries?  The
+  well-calibrated prediction intervals of
+  Theorem~\ref{thm:convergence}(c) suggest that acquisition functions
+  based on expected improvement or knowledge gradient are directly
+  applicable.
+
+\item \emph{Robustness certification.}  Can the GP prediction
+  intervals be converted into formal certificates of alignment
+  robustness, analogous to randomized smoothing certificates in
+  adversarial robustness~\cite{cohen2019certified}?  The Lipschitz
+  condition of Theorem~\ref{thm:regularity} provides a starting
+  point.
+
+\item \emph{Transfer across architectures.}  Do the sensitivity
+  rankings hold across fundamentally different architectures
+  (transformers, state-space models, hybrid architectures)?
+
+\item \emph{Temporal extension.}  How should the framework be extended
+  to model robustness dynamics over training trajectories rather than
+  static endpoints?  A natural approach is to replace the scalar
+  $\Rfun$ with a stochastic process $\Rfun_t$ indexed by training
+  time.
+\end{enumerate}

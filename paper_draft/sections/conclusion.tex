@@ -1,0 +1,34 @@
+\section{Conclusion}\label{sec:conclusion}
+
+We have developed a mathematical framework for understanding and
+predicting when AI alignment interventions fail.  The framework
+centers on the robustness function $\Rfun\colon \gX \to [0,1]$,
+defined over the product of intervention parameter and model property
+spaces, and characterizes alignment failures as sublevel sets of
+$\Rfun$.
+
+Our four main results establish that robustness gaps are geometrically
+regular (Theorem~\ref{thm:regularity}), efficiently predictable via
+Gaussian process metamodels (Theorem~\ref{thm:convergence}), governed
+by a small number of dominant parameters
+(Theorem~\ref{thm:concentration}), and pervaded by invariance zones
+where intervention parameters have negligible marginal effect
+(Theorem~\ref{thm:saturation}).  Together, these results provide a
+unified mathematical explanation for the fragility of current
+alignment methods and the prevalence of null results in alignment
+research.
+
+The key practical message is that alignment research should invest
+more in understanding and modifying intrinsic model
+properties---widening loss landscape basins, increasing safety
+critical unit density, reducing representation overlap---rather than
+solely optimizing intervention hyperparameters.  The metamodelling
+framework provides a principled approach to making this investment
+efficient through predictive uncertainty quantification and targeted
+experimentation.
+
+Future work should pursue empirical validation on actual large
+language model alignment runs, causal analysis of the identified
+sensitivity structure, active learning strategies for efficient
+exploration of robustness gap boundaries, and temporal extensions that
+model robustness dynamics over training trajectories.

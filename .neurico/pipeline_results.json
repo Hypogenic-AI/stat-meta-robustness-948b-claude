@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "stages": {
+    "resource_finder": {
+      "success": true,
+      "completion_marker": "/workspaces/stat-meta-robustness-948b-claude/.resource_finder_complete",
+      "outputs": {
+        "literature_review": "/workspaces/stat-meta-robustness-948b-claude/literature_review.md",
+        "resources_catalog": "/workspaces/stat-meta-robustness-948b-claude/resources.md",
+        "papers_dir": "/workspaces/stat-meta-robustness-948b-claude/papers",
+        "code_dir": "/workspaces/stat-meta-robustness-948b-claude/code"
+      },
+      "log_file": "/workspaces/stat-meta-robustness-948b-claude/logs/resource_finder_claude.log",
+      "transcript_file": "/workspaces/stat-meta-robustness-948b-claude/logs/resource_finder_claude_transcript.jsonl",
+      "elapsed_time": 592.4638588428497
+    },
+    "experiment_runner": {
+      "success": true,
+      "return_code": 0,
+      "elapsed_time": 1387.066576719284,
+      "log_file": "/workspaces/stat-meta-robustness-948b-claude/logs/execution_claude.log",
+      "transcript_file": "/workspaces/stat-meta-robustness-948b-claude/logs/execution_claude_transcript.jsonl"
+    }
+  },
+  "work_dir": "/workspaces/stat-meta-robustness-948b-claude"
+}
